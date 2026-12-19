@@ -1,0 +1,761 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Mindshift – Gedanken umprogrammieren</title>
+<style>
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+:root {
+  --c-bg: #FAF7F2; --c-surface: #FFFFFF; --c-primary: #1B3A34; --c-primary-light: #2D5F54;
+  --c-accent: #C8956C; --c-accent-soft: #E8D5C0; --c-text: #1A1A1A; --c-text-soft: #6B6B6B;
+  --c-border: #E5E0D8; --c-success: #3D8B6E; --c-danger: #B85450; --c-highlight: #FFF3E0;
+  --c-warn: #E8A838;
+  --font-display: Georgia, 'Times New Roman', serif; --font-body: system-ui, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+  --radius: 12px; --radius-sm: 8px;
+  --shadow-sm: 0 1px 3px rgba(0,0,0,0.06); --shadow-md: 0 4px 12px rgba(0,0,0,0.08);
+  --transition: 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+}
+body { font-family: var(--font-body); background: var(--c-bg); color: var(--c-text); line-height: 1.6; -webkit-font-smoothing: antialiased; }
+@keyframes fadeInUp { from { opacity: 0; transform: translateY(16px); } to { opacity: 1; transform: translateY(0); } }
+@keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+@keyframes pulse { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.05); } }
+@keyframes shake { 0%,100%{transform:translateX(0)} 25%{transform:translateX(-4px)} 75%{transform:translateX(4px)} }
+#app { min-height: 100vh; padding: 0 16px; }
+header { max-width: 720px; margin: 0 auto; padding: 24px 0 8px; display: flex; align-items: center; justify-content: space-between; }
+header.has-border { border-bottom: 1px solid var(--c-border); margin-bottom: 32px; }
+.logo { font-family: var(--font-display); font-size: 20px; font-weight: 700; color: var(--c-primary); cursor: pointer; letter-spacing: -0.02em; }
+main { max-width: 720px; margin: 0 auto; padding-bottom: 64px; }
+.btn { font-family: var(--font-body); font-size: 15px; font-weight: 600; border-radius: var(--radius-sm); padding: 12px 24px; cursor: pointer; transition: var(--transition); display: inline-flex; align-items: center; gap: 8px; border: none; }
+.btn:hover { transform: translateY(-1px); }
+.btn-primary { background: var(--c-primary); color: #fff; }
+.btn-secondary { background: transparent; color: var(--c-primary); border: 1.5px solid var(--c-primary); }
+.btn-accent { background: var(--c-accent); color: #fff; }
+.btn-ghost { background: transparent; color: var(--c-text-soft); padding: 8px 16px; }
+.btn-sm { font-size: 13px; padding: 8px 14px; }
+.btn-danger { background: var(--c-danger); color: #fff; }
+textarea { width: 100%; font-family: var(--font-body); font-size: 15px; border: 1.5px solid var(--c-border); border-radius: var(--radius-sm); padding: 14px 16px; resize: vertical; line-height: 1.6; transition: var(--transition); background: var(--c-bg); outline: none; color: var(--c-text); }
+textarea:focus { border-color: var(--c-primary); }
+input[type="text"],input[type="number"],input[type="date"] { font-family: var(--font-body); font-size: 15px; border: 1.5px solid var(--c-border); border-radius: var(--radius-sm); padding: 10px 14px; outline: none; transition: var(--transition); background: var(--c-bg); color: var(--c-text); }
+input:focus { border-color: var(--c-primary); }
+select { font-family: var(--font-body); font-size: 15px; border: 1.5px solid var(--c-border); border-radius: var(--radius-sm); padding: 10px 14px; background: var(--c-bg); color: var(--c-text); outline: none; }
+.tag { background: var(--c-accent-soft); color: var(--c-primary); padding: 4px 12px; border-radius: 20px; font-size: 13px; font-weight: 500; display: inline-block; }
+.tag-lg { padding: 6px 14px; font-size: 14px; }
+.progress-bar { display: flex; align-items: center; gap: 12px; margin-bottom: 24px; }
+.progress-track { flex: 1; height: 6px; background: var(--c-border); border-radius: 3px; overflow: hidden; }
+.progress-fill { height: 100%; background: var(--c-primary); border-radius: 3px; transition: width 0.4s ease; }
+.progress-label { font-size: 13px; color: var(--c-text-soft); font-weight: 500; min-width: 48px; text-align: right; }
+.grid { display: grid; gap: 12px; }
+.grid-ex { grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 16px; }
+.exc { background: var(--c-surface); border: 1px solid var(--c-border); border-radius: var(--radius); padding: 24px; cursor: pointer; transition: var(--transition); }
+.exc:hover { box-shadow: var(--shadow-md); border-color: var(--c-primary-light); }
+.sc { background: var(--c-surface); border: 1px solid var(--c-border); border-radius: var(--radius); padding: 28px; margin-bottom: 20px; animation: fadeInUp 0.3s ease; }
+.ro { background: var(--c-danger); color: #fff; border-radius: var(--radius); padding: 20px; opacity: 0.85; }
+.rn { background: var(--c-primary); color: #fff; border-radius: var(--radius); padding: 20px; }
+.bo { background: #F5E6E6; border-radius: var(--radius); padding: 20px; border-left: 4px solid var(--c-danger); }
+.bn { background: #E6F0EC; border-radius: var(--radius); padding: 20px; border-left: 4px solid var(--c-success); }
+.bos { background: #F5E6E6; border-radius: var(--radius-sm); padding: 10px 14px; }
+.bns { background: #E6F0EC; border-radius: var(--radius-sm); padding: 10px 14px; }
+.tip { background: var(--c-highlight); border-radius: var(--radius); padding: 16px; margin-bottom: 32px; font-size: 14px; border: 1px solid var(--c-accent-soft); }
+.do { background: var(--c-bg); border: 1px solid var(--c-border); border-radius: var(--radius-sm); padding: 12px 16px; cursor: pointer; transition: var(--transition); }
+.do.active { background: var(--c-primary); color: #fff; }
+.do.active .dd,.do.active .de { color: rgba(255,255,255,0.8); }
+.dd { font-size: 13px; margin-top: 2px; color: var(--c-text-soft); }
+.de { font-size: 12px; margin-top: 4px; font-style: italic; color: var(--c-text-soft); }
+.bi { background: var(--c-surface); border: 1px solid var(--c-border); border-radius: var(--radius-sm); padding: 14px 16px; cursor: pointer; transition: var(--transition); font-size: 15px; }
+.bi.active { background: var(--c-primary); color: #fff; }
+.je { background: var(--c-surface); border: 1px solid var(--c-border); border-radius: var(--radius); padding: 20px; animation: fadeInUp 0.3s ease both; }
+.fb { font-family: var(--font-body); font-size: 13px; font-weight: 500; padding: 6px 14px; border-radius: 20px; border: 1.5px solid var(--c-border); cursor: pointer; background: transparent; color: var(--c-text-soft); transition: var(--transition); }
+.fb.active { background: var(--c-primary); color: #fff; border-color: var(--c-primary); }
+.tr { width: 120px; height: 120px; border-radius: 50%; display: flex; align-items: center; justify-content: center; margin: 0 auto 16px; transition: var(--transition); }
+.ti { width: 100px; height: 100px; border-radius: 50%; background: var(--c-surface); display: flex; align-items: center; justify-content: center; font-size: 28px; font-weight: 700; font-family: var(--font-display); }
+.jl { background: var(--c-surface); border: 1px solid var(--c-border); border-radius: var(--radius); padding: 16px 20px; cursor: pointer; transition: var(--transition); display: flex; justify-content: space-between; align-items: center; }
+.jl:hover { box-shadow: var(--shadow-md); }
+.cd { background: var(--c-surface); border: 1px solid var(--c-border); border-radius: var(--radius); padding: 24px; box-shadow: var(--shadow-sm); animation: fadeInUp 0.4s ease both; }
+h1 { font-family: var(--font-display); font-weight: 700; color: var(--c-primary); letter-spacing: -0.02em; }
+h2 { font-family: var(--font-display); font-weight: 700; color: var(--c-primary); }
+h3 { font-family: var(--font-display); font-weight: 600; color: var(--c-primary); }
+.tc { text-align: center; }
+.flex { display: flex; } .fw { flex-wrap: wrap; }
+.g8 { gap: 8px; } .g12 { gap: 12px; } .g16 { gap: 16px; }
+.ac { align-items: center; }
+.mb8{margin-bottom:8px}.mb12{margin-bottom:12px}.mb16{margin-bottom:16px}.mb20{margin-bottom:20px}.mb24{margin-bottom:24px}.mb32{margin-bottom:32px}.mb40{margin-bottom:40px}
+
+/* Modal */
+.modal-overlay { position:fixed; top:0; left:0; right:0; bottom:0; background:rgba(0,0,0,0.5); display:flex; align-items:center; justify-content:center; z-index:100; }
+.modal-box { background:var(--c-surface); border-radius:var(--radius); padding:32px; max-width:480px; width:90%; box-shadow:var(--shadow-md); animation:fadeInUp .3s ease; }
+.modal-title { font-family:var(--font-display); font-size:24px; font-weight:700; color:var(--c-primary); margin-bottom:12px; }
+.modal-text { font-size:15px; color:var(--c-text); line-height:1.6; margin-bottom:24px; }
+.modal-list { list-style:none; padding:0; margin-bottom:24px; }
+.modal-list li { font-size:14px; color:var(--c-text-soft); padding:8px 0; border-bottom:1px solid var(--c-border); }
+.modal-list li:last-child { border-bottom:none; }
+.modal-list .will-delete { color:var(--c-danger); font-weight:600; }
+.modal-list .will-stay { color:var(--c-success); font-weight:600; }
+.modal-buttons { display:flex; gap:12px; flex-wrap:wrap; }
+.modal-buttons .btn { flex:1; min-width:140px; }
+.btn-lg { padding:16px 32px; font-size:18px; font-weight:700; }
+
+/* Focus */
+.insp-chip { display:inline-flex; align-items:center; gap:6px; padding:8px 14px; border-radius:20px; border:1.5px solid var(--c-border); background:var(--c-surface); cursor:pointer; font-size:14px; transition:var(--transition); }
+.insp-chip:hover { border-color:var(--c-primary-light); background:#f0f7f5; }
+.insp-chip.used { opacity:0.4; cursor:default; }
+.focus-card { background:var(--c-surface); border:1.5px solid var(--c-primary); border-radius:var(--radius); padding:16px; animation:fadeInUp .3s ease; }
+.focus-card .fc-row { display:flex; align-items:center; gap:10px; }
+.fc-icon { width:40px; height:40px; display:flex; align-items:center; justify-content:center; font-size:24px; background:var(--c-bg); border-radius:var(--radius-sm); cursor:pointer; border:1px solid var(--c-border); }
+.fc-label { flex:1; font-family:var(--font-body); font-size:16px; font-weight:600; border:none; background:none; outline:none; color:var(--c-primary); padding:4px 0; border-bottom:1.5px solid transparent; }
+.fc-label:focus { border-bottom-color:var(--c-accent); }
+.fc-remove { background:none; border:none; color:var(--c-text-soft); cursor:pointer; font-size:18px; padding:4px 8px; border-radius:4px; transition:var(--transition); }
+.fc-remove:hover { color:var(--c-danger); }
+.add-row { display:flex; gap:8px; align-items:center; }
+.add-row input { flex:1; }
+.emoji-grid { display:flex; flex-wrap:wrap; gap:4px; padding:8px; background:var(--c-surface); border:1px solid var(--c-border); border-radius:var(--radius-sm); box-shadow:var(--shadow-md); position:absolute; z-index:10; top:44px; left:0; }
+.emoji-opt { width:36px; height:36px; display:flex; align-items:center; justify-content:center; font-size:20px; cursor:pointer; border-radius:6px; transition:var(--transition); }
+.emoji-opt:hover { background:var(--c-bg); }
+
+/* CSV */
+.csv-bar { display:flex; align-items:center; gap:12px; padding:12px 16px; border-radius:var(--radius-sm); font-size:13px; margin-bottom:16px; }
+.csv-bar.linked { background:#E6F0EC; border:1px solid var(--c-success); }
+.csv-bar.unlinked { background:#FFF3E0; border:1px solid var(--c-accent-soft); }
+.csv-dot { width:8px; height:8px; border-radius:50%; flex-shrink:0; }
+.csv-dot.on { background:var(--c-success); }
+.csv-dot.off { background:var(--c-accent); }
+.tools-bar { display:flex; gap:8px; flex-wrap:wrap; margin-top:16px; }
+
+/* Print */
+.ps-item { display:flex; align-items:flex-start; gap:12px; padding:14px 16px; background:var(--c-surface); border:1px solid var(--c-border); border-radius:var(--radius-sm); cursor:pointer; transition:var(--transition); }
+.ps-item:hover { border-color:var(--c-primary-light); }
+.ps-item.selected { border-color:var(--c-primary); background:#f0f7f5; }
+.ps-check { width:20px; height:20px; border:2px solid var(--c-border); border-radius:4px; flex-shrink:0; margin-top:2px; display:flex; align-items:center; justify-content:center; transition:var(--transition); }
+.ps-item.selected .ps-check { background:var(--c-primary); border-color:var(--c-primary); color:#fff; font-size:12px; }
+
+/* Stressoren */
+.st-card { background:var(--c-surface); border:1px solid var(--c-border); border-radius:var(--radius); padding:16px 20px; transition:var(--transition); animation:fadeInUp .3s ease both; }
+.st-card:hover { box-shadow:var(--shadow-sm); }
+.st-cat { display:inline-flex; align-items:center; gap:4px; font-size:11px; font-weight:600; text-transform:uppercase; letter-spacing:.08em; padding:3px 10px; border-radius:12px; }
+.st-cat.veraendern { color:#C8956C; background:#FFF3E0; }
+.st-cat.wegschieben { color:#6B5B8D; background:#F0EBF5; }
+.st-cat.akzeptieren { color:var(--c-success); background:#E6F0EC; }
+.st-active { border:2px solid var(--c-accent); background:linear-gradient(135deg,#FFFAF5,var(--c-surface)); }
+.st-done { opacity:0.7; }
+.st-weight { display:flex; gap:3px; align-items:center; }
+.st-dot { width:8px; height:8px; border-radius:50%; background:var(--c-border); }
+.st-dot.filled { background:var(--c-accent); }
+.st-section { margin-bottom:28px; }
+.st-section-title { font-size:12px; text-transform:uppercase; letter-spacing:.08em; font-weight:600; margin-bottom:12px; padding-bottom:8px; border-bottom:1px solid var(--c-border); }
+.st-measure { display:flex; align-items:center; gap:8px; padding:8px 12px; background:var(--c-bg); border-radius:var(--radius-sm); font-size:14px; }
+.st-measure-done { text-decoration:line-through; color:var(--c-text-soft); }
+
+@media print {
+  body { background:#fff!important; margin:0; padding:0; }
+  #app { display:none!important; }
+  #print-area { display:block!important; }
+  @page { size:A4; margin:10mm; }
+}
+#print-area { display:none; font-family:Georgia,'Times New Roman', serif; }
+#print-area .print-grid { display:grid; grid-template-columns:1fr 1fr; grid-template-rows:repeat(4,1fr); gap:0; width:190mm; height:277mm; page-break-after:always; }
+#print-area .print-card { padding:8mm 10mm; display:flex; flex-direction:column; justify-content:center; border-bottom:0.5px solid #e0e0e0; overflow:hidden; }
+#print-area .print-card:nth-child(odd) { border-right:0.5px solid #e0e0e0; }
+#print-area .print-card:nth-child(7),#print-area .print-card:nth-child(8) { border-bottom:none; }
+#print-area .pc-type { font-family:system-ui, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif; font-size:7pt; text-transform:uppercase; letter-spacing:0.12em; color:#999; margin-bottom:3mm; }
+#print-area .pc-old { font-size:8.5pt; color:#888; text-decoration:line-through; line-height:1.4; margin-bottom:2.5mm; }
+#print-area .pc-arrow { font-family:system-ui, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif; font-size:7pt; color:#bbb; margin-bottom:2.5mm; }
+#print-area .pc-new { font-size:10pt; font-weight:500; color:#1a1a1a; line-height:1.4; }
+#print-area .pc-meta { font-family:system-ui, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif; font-size:6.5pt; color:#bbb; margin-top:2.5mm; }
+#print-area .sp-page { page-break-after:always; padding:0 5mm; }
+#print-area .sp-title { font-size:16pt; font-weight:700; margin-bottom:6mm; color:#1B3A34; }
+#print-area .sp-stressor { font-size:12pt; margin-bottom:4mm; }
+#print-area .sp-label { font-size:8pt; text-transform:uppercase; letter-spacing:.1em; color:#999; margin-bottom:2mm; }
+#print-area .sp-text { font-size:10pt; line-height:1.5; margin-bottom:4mm; }
+#print-area .sp-measure { font-size:9pt; padding:2mm 0; border-bottom:0.5px solid #eee; }
+#print-area .sp-done-item { font-size:9pt; padding:2mm 0; border-bottom:0.5px solid #eee; display:flex; justify-content:space-between; }
+</style>
+</head>
+<body>
+<div id="app"></div>
+<div id="print-area"></div>
+<script>
+const LS={get(k,f){try{const v=localStorage.getItem(k);return v?JSON.parse(v):f}catch{return f}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){console.error(e)}}};
+const PRESETS=[{id:"gelassenheit",label:"Gelassenheit",icon:"🌊",desc:"Ruhe in dir finden"},{id:"glueck",label:"Glück",icon:"☀️",desc:"Freude bewusst erleben"},{id:"demut",label:"Demut",icon:"🌱",desc:"Grösse durch Bescheidenheit"},{id:"mut",label:"Mut",icon:"🔥",desc:"Handeln trotz Angst"},{id:"selbstwert",label:"Selbstwert",icon:"💎",desc:"Deinen Wert erkennen"},{id:"selbstbewusstsein",label:"Selbstbewusstsein",icon:"🪞",desc:"Dich selbst kennen"},{id:"freiheit",label:"Freiheit",icon:"🦅",desc:"Eigene Wege gehen"},{id:"durchsetzung",label:"Durchsetzungsvermögen",icon:"⚡",desc:"Klar Position beziehen"},{id:"selbstbestimmung",label:"Selbstbestimmtheit",icon:"🧭",desc:"Dein Leben steuern"},{id:"selbststeuerung",label:"Selbststeuerung",icon:"⚖️",desc:"Emotionen lenken"}];
+const EMOJIS=["🌊","☀️","🌱","🔥","💎","🪞","🦅","⚡","🧭","⚖️","❤️","🌟","🎯","🏔️","🌈","💪","🕊️","🧘","🎶","🌻","🦋","🔑","🛡️","💡","🌍","⏰","🤝","🙏","✨","🎭"];
+const DIST=[{id:"alles_oder_nichts",name:"Alles-oder-Nichts",desc:"Schwarz-Weiss-Denken ohne Grautöne",ex:"«Wenn es nicht perfekt ist, ist es wertlos.»"},{id:"uebergeneralisierung",name:"Übergeneralisierung",desc:"Aus einem Einzelfall wird eine Regel",ex:"«Das passiert mir immer.»"},{id:"gedankenlesen",name:"Gedankenlesen",desc:"Du glaubst zu wissen, was andere denken",ex:"«Die denken sicher, ich bin inkompetent.»"},{id:"katastrophisieren",name:"Katastrophisieren",desc:"Das Schlimmste annehmen",ex:"«Das wird garantiert schiefgehen.»"},{id:"personalisierung",name:"Personalisierung",desc:"Alles auf dich beziehen",ex:"«Das ist sicher meine Schuld.»"},{id:"sollte_muss",name:"Sollte/Muss-Denken",desc:"Starre Regeln für dich oder andere",ex:"«Ich müsste das längst können.»"},{id:"emotional_reasoning",name:"Emotionales Schlussfolgern",desc:"Gefühle als Beweis nehmen",ex:"«Ich fühle mich dumm, also bin ich es.»"},{id:"filter",name:"Mentaler Filter",desc:"Nur das Negative sehen",ex:"«99 Dinge gut, 1 schlecht → alles schlecht.»"}];
+const BD={gelassenheit:["Ich muss alles unter Kontrolle haben.","Wenn ich loslasse, geht alles schief.","Ruhe ist Schwäche."],glueck:["Glück ist für andere, nicht für mich.","Wenn ich glücklich bin, kommt sicher etwas Schlechtes.","Ich verdiene kein Glück."],demut:["Wenn ich nicht der/die Beste bin, bin ich nichts wert.","Fehler eingestehen ist eine Schwäche.","Ich muss immer Recht haben."],mut:["Ich bin nicht mutig genug.","Es ist sicherer, nichts zu riskieren.","Angst bedeutet, dass ich es nicht tun sollte."],selbstwert:["Ich bin nicht gut genug.","Mein Wert hängt von meiner Leistung ab.","Andere sind besser als ich."],selbstbewusstsein:["Ich kenne mich selbst nicht wirklich.","Meine Meinung zählt nicht.","Ich brauche die Bestätigung anderer."],freiheit:["Ich bin meinen Umständen ausgeliefert.","Frei zu sein ist egoistisch.","Ich darf nicht Nein sagen."],durchsetzung:["Wenn ich mich durchsetze, mögen mich die Leute nicht.","Konflikte muss man vermeiden.","Meine Bedürfnisse sind weniger wichtig."],selbstbestimmung:["Andere wissen besser, was gut für mich ist.","Ich kann nicht alleine entscheiden.","Eigenständigkeit ist einsam."],selbststeuerung:["Meine Emotionen kontrollieren mich.","Ich bin halt so, ich kann mich nicht ändern.","Disziplin ist Qual."]};
+const AS=[{t:"Zustand wählen",i:"Wähle die Qualität, die du verankern willst. Finde eine Erinnerung, in der du diese Qualität stark gespürt hast."},{t:"Erinnerung intensivieren",i:"Schliess die Augen. Geh in diese Erinnerung hinein.\n\n→ Was siehst du?\n→ Was hörst du?\n→ Was spürst du körperlich?\n→ Was riechst oder schmeckst du?\n\nMach alles grösser, heller, lauter. Intensiviere das Gefühl."},{t:"Anker setzen",i:"Wenn das Gefühl am stärksten ist: Drücke Daumen und Zeigefinger zusammen.\n\nHalte den Druck 10–15 Sekunden.\n\nDas ist dein Anker."},{t:"Lösen & Neutralisieren",i:"Löse die Finger. Denke an etwas Neutrales – zum Beispiel was du heute Morgen gefrühstückt hast.\n\nDas unterbricht den Zustand."},{t:"Testen",i:"Drücke jetzt erneut Daumen und Zeigefinger zusammen.\n\nSpürst du das Gefühl wieder aufkommen?\n\nWenn ja: Dein Anker funktioniert.\nWenn schwach: Wiederhole die Schritte 2–4."},{t:"Verstärken",i:"Wiederhole den gesamten Prozess 3–5 Mal über die nächsten Tage.\n\nJede Wiederholung stärkt die Verbindung zwischen dem Auslöser und dem gewünschten Zustand."}];
+const FP=["Stell dir vor, es ist ein Jahr von heute. Du hast diese Qualität voll entwickelt.","Wie stehst du? Wie bewegst du dich? Beschreibe deine Körperhaltung.","Was denkst du über dich selbst? Was ist dein innerer Dialog?","Wie reagierst du auf eine Herausforderung, die dich früher gestresst hätte?","Was sagen die Menschen in deinem Umfeld über dich?","Welchen einen Satz würdest du deinem heutigen Ich sagen?"];
+const RS=[{k:"thought",l:"Gedanke",p:"Welcher negative Gedanke beschäftigt dich gerade?"},{k:"feeling",l:"Gefühl",p:"Was löst dieser Gedanke in dir aus? (Körper & Emotion)"},{k:"evidence_for",l:"Dafür",p:"Welche Belege stützen diesen Gedanken?"},{k:"evidence_against",l:"Dagegen",p:"Welche Belege sprechen dagegen?"},{k:"distortion",l:"Verzerrung",p:"Welches Denkmuster erkennst du?"},{k:"reframe",l:"Neuer Gedanke",p:"Formuliere den Gedanken neu – realistisch und stärkend."}];
+const EXS=[{id:"reframe",title:"Gedanken-Reframing",desc:"Negative Gedanken systematisch umformulieren",icon:"🔄",time:"10–15 Min."},{id:"beliefs",title:"Glaubenssatz-Transformer",desc:"Limitierende Überzeugungen transformieren",icon:"⚡",time:"10 Min."},{id:"anchor",title:"Ankern",desc:"Gewünschten Zustand mit Auslöser verknüpfen",icon:"⚓",time:"15 Min."},{id:"future",title:"Zukunfts-Ich",desc:"Geführte Visualisierung deines Ziel-Zustands",icon:"🔮",time:"10 Min."},{id:"sleep",title:"Schlaf geführt",desc:"Technik wählen, dann Protokoll",icon:"🌙",time:"8–12 Min."}];
+// === SCHLAF MODUL ===
+const SL_JOURNAL_FIELDS=[
+  {k:"date_bed",l:"Bettzeit",p:"Um wie viel Uhr gingst du ins Bett?"},
+  {k:"time_to_sleep",l:"Einschlafdauer",p:"Wie lange hast du gebraucht, um einzuschlafen? (Minuten)"},
+  {k:"awakenings",l:"Nachtwachen",p:"Wie oft bist du nachts aufgewacht?"},
+  {k:"quality",l:"Schlafqualität",p:"Wie war die Schlafqualität (1–10)?"},
+  {k:"worry",l:"Einschlaf-Gedanke",p:"Welcher Gedanke hat dich wach gehalten?"},
+  {k:"reframe",l:"Neuer Gedanke",p:"Formuliere ihn beruhigend und realistisch."},
+  {k:"relaxation",l:"Entspannung",p:"Welche Technik hast du angewendet?"},
+  {k:"notes",l:"Notizen",p:"Weitere Beobachtungen (optional)"}
+];
+
+const SL_PRACTICES=[
+  {id:"breathing",name:"4-7-8 Atmung",desc:"Beruhigt das Nervensystem",steps:["Einatmen durch Nase (4 Sekunden)","Luft anhalten (7 Sekunden)","Langsam ausatmen durch Mund (8 Sekunden)","5 Wiederholungen durchführen"]},
+  {id:"pmr",name:"Progressive Muskelentspannung",desc:"Körper gezielt entspannen",steps:["Füsse spannen (5s) → lösen","Beine spannen (5s) → lösen","Bauch spannen (5s) → lösen","Brust spannen (5s) → lösen","Hände spannen (5s) → lösen","Arme spannen (5s) → lösen","Schultern spannen (5s) → lösen","Gesicht spannen (5s) → lösen"]},
+  {id:"visualization",name:"Bild-Meditation",desc:"Beruhigendes Szenario visualisieren",steps:["Ort wählen (Strand/Wald/Berg)","Details wahrnehmen (Farben, Formen)","Geräusche hinzufügen (Wellen/Vögel/Wind)","Körpergefühl spüren (Leichtigkeit/Wärme)","Langsam weitergleiten im Bild"]},
+  {id:"paradox",name:"Paradoxe Intention",desc:"Versuch bewusst wach zu bleiben",steps:["Augen offen halten im Dunkeln","Nicht versuchen zu schlafen","Leichten Druck mental abbauen","Körper einfach entspannen lassen","Wachsein als OK akzeptieren"]}
+];
+const CAT_LABELS={veraendern:"Verändern",wegschieben:"Wegschieben",akzeptieren:"Akzeptieren"};
+const CAT_ICONS={veraendern:"🔧",wegschieben:"🚀",akzeptieren:"🧘"};
+
+let s={page:"loading",focus:[],journal:[],stats:{total:0,streak:0,reframe:0,beliefs:0,anchor:0,future:0},rf:{step:0,ans:{},dist:null,showD:false,done:false},bl:{sel:null,cust:"",nb:"",ev:"",phase:"select"},an:{step:0,notes:"",tmr:0,run:false},fu:{step:0,ans:{},done:false},jf:"all",printSel:[],csvHandle:null,csvName:null,csvStatus:"unlinked",emojiPicker:null,
+// Schlaf Modul
+sleepJ:[],slPractice:null,slStep:0,slAns:{},slCsvHandle:null,slCsvName:null,slCsvStatus:"unlinked",slTimerRun:false,slTimerSec:0,slTimerI:null,
+// Stressoren
+stressors:[],stView:"overview",stEdit:null,stCsvHandle:null,stCsvName:null,stCsvStatus:"unlinked",
+// Modal
+modal:null};
+let tmrI=null;
+
+function E(t){if(!t)return"";const d=document.createElement("div");d.textContent=t;return d.innerHTML}
+function NL(t){return E(t).replace(/\n/g,"<br>")}
+function FD(iso){return new Date(iso).toLocaleDateString("de-CH",{day:"2-digit",month:"2-digit",year:"numeric",hour:"2-digit",minute:"2-digit"})}
+function FDshort(iso){return new Date(iso).toLocaleDateString("de-CH",{day:"2-digit",month:"2-digit",year:"numeric"})}
+function $(id){return document.getElementById(id)}
+function TV(){const t=$("ta");return t?t.value.trim():""}
+function TV2(){const t=$("ta2");return t?t.value.trim():""}
+function warn(id){const t=$(id||"ta");if(t){t.style.borderColor="var(--c-danger)";t.style.animation="shake 0.3s ease";setTimeout(()=>{t.style.animation=""},400)}}
+function saveLs(){LS.set("ms-f",s.focus);LS.set("ms-j",s.journal);LS.set("ms-s",s.stats);LS.set("ms-st",s.stressors);LS.set("ms-sl",s.sleepJ)}
+function migrateFocus(raw){if(!Array.isArray(raw)||!raw.length)return[];if(typeof raw[0]==="string"){return raw.map(id=>{const p=PRESETS.find(q=>q.id===id);return p?{id:p.id,label:p.label,icon:p.icon}:{id,label:id,icon:"✨"}});}return raw}
+
+// --- Journal CSV ---
+function csvEsc(val){if(!val)return'""';return'"'+String(val).replace(/"/g,'""')+'"'}
+function journalToCSV(){const TY={reframe:"Reframing",beliefs:"Glaubenssatz",anchor:"Ankern",future:"Zukunfts-Ich"};const hdr="ID,ISO-Datum,Datum,Typ,Ausgangsgedanke,Zielgedanke,Denkmuster,Beweis,Notizen\n";const rows=s.journal.map(e=>{const d=FD(e.date);let old="",neu="",muster="",beweis="",notizen="";if(e.type==="reframe"){old=e.data.thought||"";neu=e.data.reframe||"";muster=e.data.distortion||""}else if(e.type==="beliefs"){old=e.data.oldBelief||"";neu=e.data.newBelief||"";beweis=e.data.evidence||""}else if(e.type==="anchor"){notizen=e.data.notes||"Ankern-Übung abgeschlossen"}else if(e.type==="future"){notizen=Object.values(e.data).join(" | ")}return[e.id,e.date,d,TY[e.type]||e.type,old,neu,muster,beweis,notizen].map(csvEsc).join(",")}).join("\n");return"\uFEFF"+hdr+rows}
+function parseCSVLines(text){const lines=[];let cur=[];let f="";let inQ=false;for(let i=0;i<text.length;i++){const c=text[i];if(inQ){if(c==='"'&&text[i+1]==='"'){f+='"';i++}else if(c==='"'){inQ=false}else{f+=c}}else{if(c==='"'){inQ=true}else if(c===','){cur.push(f);f=""}else if(c==='\n'||(c==='\r'&&text[i+1]==='\n')){cur.push(f);f="";lines.push(cur);cur=[];if(c==='\r')i++}else{f+=c}}}if(f||cur.length){cur.push(f);lines.push(cur)}return lines}
+function csvToJournal(text){const lines=parseCSVLines(text);if(lines.length<2)return[];const entries=[];const hasID=lines[0][0]==="ID"||lines[0].length>=9;for(let i=1;i<lines.length;i++){const c=lines[i];if(c.length<4)continue;let id,isoDate,typ,old,neu,muster,beweis,notizen;if(hasID&&c.length>=9){[id,isoDate,,typ,old,neu,muster,beweis,notizen]=c}else{[,typ,old,neu,muster,beweis,notizen]=c;id=Date.now().toString()+i;isoDate=new Date().toISOString()}if(!typ)continue;let type,data;if(typ==="Reframing"){type="reframe";data={thought:old||"",reframe:neu||"",distortion:muster||""}}else if(typ==="Glaubenssatz"){type="beliefs";data={oldBelief:old||"",newBelief:neu||"",evidence:beweis||""}}else if(typ==="Ankern"){type="anchor";data={notes:notizen||""}}else if(typ==="Zukunfts-Ich"){type="future";const parts=(notizen||"").split(" | ");const d={};parts.forEach((p,j)=>d[j]=p);data=d}else continue;entries.push({id:id||Date.now().toString()+i,type,data,date:isoDate||new Date().toISOString()})}return entries}
+function mergeJournal(ex,inc){const ids=new Set(ex.map(e=>e.id));const m=[...ex];let a=0;inc.forEach(e=>{if(!ids.has(e.id)){m.push(e);ids.add(e.id);a++}});return{merged:m,added:a}}
+function recalcStats(){const st={total:s.journal.length,streak:0,reframe:0,beliefs:0,anchor:0,future:0,lastDate:null};s.journal.forEach(e=>{st[e.type]=(st[e.type]||0)+1});const sorted=[...s.journal].sort((a,b)=>new Date(a.date)-new Date(b.date));let streak=0,lastDay=null;sorted.forEach(e=>{const day=e.date.split("T")[0];if(day===lastDay)return;if(lastDay){const diff=Math.floor((new Date(day)-new Date(lastDay))/(864e5));if(diff<=1)streak++;else streak=1}else streak=1;lastDay=day});const today=new Date().toISOString().split("T")[0];if(lastDay&&Math.floor((new Date(today)-new Date(lastDay))/(864e5))>1)streak=0;st.streak=streak;st.lastDate=lastDay;s.stats=st}
+
+async function linkCSV(){try{const h=await window.showOpenFilePicker({types:[{description:"CSV",accept:{"text/csv":[".csv"]}}],multiple:false});s.csvHandle=h[0];s.csvName=s.csvHandle.name;const file=await s.csvHandle.getFile();const text=await file.text();if(text.trim()){const inc=csvToJournal(text);if(inc.length>0){const{merged,added}=mergeJournal(s.journal,inc);s.journal=merged;recalcStats();saveLs();if(added>0)showToast(added+" Einträge geladen");else showToast("CSV verknüpft")}else showToast("CSV verknüpft (leer)")}else showToast("CSV verknüpft (leer)");s.csvStatus="linked";R()}catch(e){if(e.name!=="AbortError")console.error(e)}}
+async function newCSV(){try{const h=await window.showSaveFilePicker({suggestedName:"mindshift-journal-"+new Date().toISOString().split("T")[0]+".csv",types:[{description:"CSV",accept:{"text/csv":[".csv"]}}]});s.csvHandle=h;s.csvName=h.name;await writeCSV();s.csvStatus="linked";showToast("Neue CSV erstellt");R()}catch(e){if(e.name!=="AbortError")console.error(e)}}
+async function writeCSV(){if(!s.csvHandle)return;try{const w=await s.csvHandle.createWritable();await w.write(journalToCSV());await w.close()}catch(e){console.error(e);s.csvStatus="unlinked";s.csvHandle=null;showToast("CSV-Verbindung verloren");R()}}
+function exportCSV(){const blob=new Blob([journalToCSV()],{type:"text/csv;charset=utf-8;"});const url=URL.createObjectURL(blob);const a=document.createElement("a");a.href=url;a.download="mindshift-journal-"+new Date().toISOString().split("T")[0]+".csv";a.click();URL.revokeObjectURL(url)}
+
+// --- Stressoren CSV ---
+function stressorToCSV(){const hdr="ID,Stressor,Kategorie,Status,Gewicht,Fällig,Strategie,Massnahmen,Erstellt,Erledigt\n";const rows=s.stressors.map(st=>{const ms=(st.measures||[]).map(m=>(m.done?"[x] ":"[ ] ")+m.text).join(" | ");return[st.id,st.text,CAT_LABELS[st.category]||st.category,st.status,st.weight||"",st.dueDate||"",st.strategy||"",ms,st.created,st.doneDate||""].map(csvEsc).join(",")}).join("\n");return"\uFEFF"+hdr+rows}
+function exportStCSV(){const blob=new Blob([stressorToCSV()],{type:"text/csv;charset=utf-8;"});const url=URL.createObjectURL(blob);const a=document.createElement("a");a.href=url;a.download="mindshift-stressoren-"+new Date().toISOString().split("T")[0]+".csv";a.click();URL.revokeObjectURL(url)}
+async function linkStCSV(){try{const h=await window.showOpenFilePicker({types:[{description:"CSV",accept:{"text/csv":[".csv"]}}],multiple:false});s.stCsvHandle=h[0];s.stCsvName=s.stCsvHandle.name;const file=await s.stCsvHandle.getFile();const text=await file.text();const parsed=parseStressorCSV(text);const merged=mergeStressors(s.stressors,parsed);s.stressors=merged;saveLs();if(parsed.length>0){showToast(parsed.length+" Stressoren geladen");s.stView="overview"}else{showToast("CSV ist leer")}s.stCsvStatus="linked";R()}catch(e){if(e.name!=="AbortError")console.error(e)}}
+function mergeStressors(local,csv){if(!local||local.length===0)return csv;const merged=[...csv];const localMap=new Map(local.map(x=>[x.id,x]));for(const csvItem of merged){const localItem=localMap.get(csvItem.id);if(localItem){if(localItem.status==="active"||localItem.status==="done"){Object.assign(csvItem,localItem)}else{if(localItem.strategy)csvItem.strategy=localItem.strategy;if(localItem.measures&&localItem.measures.length>0)csvItem.measures=localItem.measures;if(localItem.weight)csvItem.weight=localItem.weight;if(localItem.dueDate)csvItem.dueDate=localItem.dueDate}localMap.delete(csvItem.id)}}for(const [id,localItem] of localMap){merged.push(localItem)}return merged}
+function parseStressorCSV(text){const lines=text.trim().split(/\r?\n/);if(lines.length<2)return[];const stressors=[];for(let i=1;i<lines.length;i++){const line=lines[i].trim();if(!line)continue;const parts=parseCSVLine(line);if(parts.length<3)continue;const id=parts[0];const stText=parts[1];let category=parts[2]?parts[2].toLowerCase():"null";if(category==="verändern"||category==="veraendern")category="veraendern";else if(category==="wegschieben")category="wegschieben";else if(category==="akzeptieren")category="akzeptieren";else category=null;const status=parts[3]||"open";const weight=parts[4]?parseInt(parts[4]):null;const dueDate=parts[5]||null;const strategy=parts[6]||null;const measuresStr=parts[7]||"";const created=parts[8]||new Date().toISOString();const measures=(measuresStr||"").split(" | ").filter(m=>m.trim()).map(m=>{const done=m.startsWith("[x]");return{text:m.replace(/^\[(x| )\] /,"").trim(),done:done}});if(stText){stressors.push({id,text:stText,category,status,weight,dueDate,strategy,measures,created,doneDate:null,activeMonth:null})}}return stressors}
+function parseCSVLine(line){const parts=[];let current="";let inQuotes=false;for(let i=0;i<line.length;i++){const c=line[i];if(c==='"'){if(inQuotes&&line[i+1]==='"'){current+='"';i++}else{inQuotes=!inQuotes}}else if(c===","&&!inQuotes){parts.push(current);current=""}else{current+=c}}parts.push(current);return parts.map(p=>p.replace(/^"|"$/g,"").trim())}
+async function newStCSV(){try{const h=await window.showSaveFilePicker({suggestedName:"mindshift-stressoren-"+new Date().toISOString().split("T")[0]+".csv",types:[{description:"CSV",accept:{"text/csv":[".csv"]}}]});s.stCsvHandle=h;s.stCsvName=h.name;await writeStCSV();s.stCsvStatus="linked";showToast("Neue Stressoren-CSV erstellt");R()}catch(e){if(e.name!=="AbortError")console.error(e)}}
+async function writeStCSV(){if(!s.stCsvHandle)return;try{const w=await s.stCsvHandle.createWritable();await w.write(stressorToCSV());await w.close()}catch(e){console.error(e);s.stCsvStatus="unlinked";s.stCsvHandle=null;showToast("Stressoren-CSV verloren");R()}}
+
+// === SCHLAF CSV ===
+function sleepJournalToCSV(){
+  const hdr="ID,ISO-Datum,Bettzeit,Einschlafdauer,Nachtwachen,Quality,Einschlaf-Gedanke,Neuer Gedanke,Entspannung,Notizen\n";
+  const rows=s.sleepJ.map(e=>[e.id,e.date,e.date_bed,e.time_to_sleep,e.awakenings,e.quality,e.worry,e.reframe,e.relaxation,e.notes||""].map(csvEsc).join(",")).join("\n");
+  return"\uFEFF"+hdr+rows;
+}
+
+function parseSleepCSV(text){
+  const lines=text.trim().split(/\r?\n/);if(lines.length<2)return[];const entries=[];
+  for(let i=1;i<lines.length;i++){
+    const parts=parseCSVLine(lines[i]);if(parts.length<6)continue;
+    entries.push({id:parts[0]||Date.now().toString()+i,date:parts[1]||new Date().toISOString(),date_bed:parts[2]||"",time_to_sleep:parts[3]||"",awakenings:parts[4]||"",quality:parts[5]||"",worry:parts[6]||"",reframe:parts[7]||"",relaxation:parts[8]||"",notes:parts[9]||""});
+  }
+  return entries;
+}
+
+async function linkSlCSV(){try{
+  const h=await window.showOpenFilePicker({types:[{description:"CSV",accept:{"text/csv":[".csv"]}}],multiple:false});
+  s.slCsvHandle=h[0];s.slCsvName=h[0].name;
+  const file=await h[0].getFile();const text=await file.text();
+  const inc=parseSleepCSV(text);
+  if(inc.length>0){
+    const ids=new Set(s.sleepJ.map(e=>e.id));
+    inc.forEach(e=>{if(!ids.has(e.id))s.sleepJ.push(e)});
+    saveLs();showToast(inc.length+" Protokolle geladen")
+  }
+  s.slCsvStatus="linked";R()
+}catch(e){if(e.name!=="AbortError")console.error(e)}}
+
+async function newSlCSV(){try{
+  const h=await window.showSaveFilePicker({suggestedName:"mindshift-schlaf-"+new Date().toISOString().split("T")[0]+".csv",types:[{description:"CSV",accept:{"text/csv":[".csv"]}}]});
+  s.slCsvHandle=h;s.slCsvName=h.name;await writeSlCSV();
+  s.slCsvStatus="linked";showToast("Neue Schlaf-CSV erstellt");R()
+}catch(e){if(e.name!=="AbortError")console.error(e)}}
+
+async function writeSlCSV(){if(!s.slCsvHandle)return;try{
+  const w=await s.slCsvHandle.createWritable();
+  await w.write(sleepJournalToCSV());await w.close()
+}catch(e){console.error(e);s.slCsvStatus="unlinked";s.slCsvHandle=null}}
+
+function exportSlCSV(){const blob=new Blob([sleepJournalToCSV()],{type:"text/csv;charset=utf-8;"});const url=URL.createObjectURL(blob);const a=document.createElement("a");a.href=url;a.download="mindshift-schlaf-"+new Date().toISOString().split("T")[0]+".csv";a.click();URL.revokeObjectURL(url)}
+
+let toastTimer=null;
+function showToast(msg){let el=$("toast");if(!el){el=document.createElement("div");el.id="toast";el.style.cssText="position:fixed;bottom:24px;left:50%;transform:translateX(-50%);background:var(--c-primary);color:#fff;padding:10px 20px;border-radius:var(--radius-sm);font-size:14px;font-weight:500;font-family:var(--font-body);z-index:1000;box-shadow:var(--shadow-md);transition:opacity .3s;opacity:0";document.body.appendChild(el)}el.textContent=msg;el.style.opacity="1";if(toastTimer)clearTimeout(toastTimer);toastTimer=setTimeout(()=>{el.style.opacity="0"},3000)}
+
+// Modal functions
+function closeModal(){s.modal=null;R()}
+function showCSVStartDialog(){let html='<div class="modal-box"><div class="modal-title">Journal-CSV</div><div class="modal-text">Du hast eine CSV verknüpft. Was willst du tun?</div><div class="modal-buttons"><button class="btn btn-primary btn-lg" style="flex:1" onclick="loadLinkedCSV()">Mit CSV weitermachen</button><button class="btn btn-secondary btn-lg" style="flex:1" onclick="showNewCSVDialog(true)">Neue CSV – mit Daten</button><button class="btn btn-secondary btn-lg" style="flex:1" onclick="showNewCSVDialog(false)">Neue CSV – ohne Daten</button><button class="btn btn-ghost" onclick="closeModal()">Keine CSV</button></div></div>';s.modal=html;R()}
+function showNewCSVDialog(withData){let html='<div class="modal-box"><div class="modal-title">Neue CSV erstellen</div><div class="modal-text">'+(withData?'Neue CSV wird erstellt und mit '+s.journal.length+' Journaleinträgen gefüllt.':'Neue, leere CSV wird erstellt. Bisherige Einträge bleiben in der App.')+'</div><div class="modal-buttons"><button class="btn btn-primary btn-lg" style="flex:1" onclick="createNewCSVConfirm('+withData+')">Bestätigen</button><button class="btn btn-secondary" onclick="showCSVStartDialog()">Zurück</button></div></div>';s.modal=html;R()}
+function loadLinkedCSV(){closeModal()}
+async function createNewCSVConfirm(withData){closeModal();try{const h=await window.showSaveFilePicker({suggestedName:"mindshift-journal-"+new Date().toISOString().split("T")[0]+".csv",types:[{description:"CSV",accept:{"text/csv":[".csv"]}}]});s.csvHandle=h;s.csvName=h.name;if(withData){await writeCSV()}else{const w=await s.csvHandle.createWritable();await w.write("\uFEFF"+"ID,ISO-Datum,Datum,Typ,Ausgangsgedanke,Zielgedanke,Denkmuster,Beweis,Notizen\n");await w.close()}s.csvStatus="linked";showToast("Neue CSV erstellt");R()}catch(e){if(e.name!=="AbortError")console.error(e)}}
+
+async function saveAll(){
+  saveLs();
+  LS.set("ms-sl",s.sleepJ);
+  if(s.csvHandle)await writeCSV();
+  if(s.stCsvHandle)await writeStCSV();
+  if(s.slCsvHandle)await writeSlCSV();
+}
+async function done(type,data){s.journal.push({id:Date.now().toString(),type,data,date:new Date().toISOString()});const td=new Date().toISOString().split("T")[0];s.stats.total++;s.stats[type]=(s.stats[type]||0)+1;s.stats.streak=s.stats.lastDate===td?s.stats.streak:(s.stats.streak||0)+1;s.stats.lastDate=td;await saveAll();s.page="dashboard";R()}
+
+// --- Stressor helpers ---
+function curMonth(){return new Date().toISOString().slice(0,7)}
+function getActiveStressor(){return s.stressors.find(st=>st.status==="active")}
+function expireStressors(){const cm=curMonth();let ch=false;s.stressors.forEach(st=>{if(st.status==="active"&&st.activeMonth&&st.activeMonth!==cm){st.status="open";st.activeMonth=null;ch=true}});if(ch)saveLs()}
+function canActivate(){expireStressors();return !getActiveStressor()}
+function weightDots(w){let h="";for(let i=1;i<=10;i++)h+='<div class="st-dot'+(i<=w?' filled':'')+'"></div>';return'<div class="st-weight">'+h+'</div>'}
+function addStressor(){const el=$("st-input");const val=el?el.value.trim():"";if(!val){warn("st-input");return}s.stressors.push({id:"st_"+Date.now(),text:val,category:null,status:"open",weight:null,dueDate:null,strategy:null,measures:[],created:new Date().toISOString(),doneDate:null,activeMonth:null});saveLs();R()}
+function catStressor(id,cat){const st=s.stressors.find(x=>x.id===id);if(st){st.category=cat;saveLs();R()}}
+function activateStressor(id){if(!canActivate()){showToast("Diesen Monat ist bereits ein Stressor aktiv.");return}const st=s.stressors.find(x=>x.id===id);if(st&&st.category==="veraendern"){st.status="active";st.activeMonth=curMonth();saveLs();if(s.stCsvHandle)writeStCSV();s.stEdit=id;s.stView="detail";R()}}
+function completeStressor(id){const st=s.stressors.find(x=>x.id===id);if(st){st.lastSnapshot={id:st.id,text:st.text,category:st.category,status:st.status,weight:st.weight,dueDate:st.dueDate,strategy:st.strategy,measures:JSON.parse(JSON.stringify(st.measures||[]))};st.status="done";st.doneDate=new Date().toISOString();saveLs();if(s.stCsvHandle)writeStCSV();s.stView="overview";R()}}
+function undoStressor(id){const st=s.stressors.find(x=>x.id===id);if(!st||!st.lastSnapshot)return;const snap=st.lastSnapshot;st.id=snap.id;st.text=snap.text;st.category=snap.category;st.status=snap.status;st.weight=snap.weight;st.dueDate=snap.dueDate;st.strategy=snap.strategy;st.measures=JSON.parse(JSON.stringify(snap.measures||[]));st.lastSnapshot=null;st.doneDate=null;saveLs();if(s.stCsvHandle)writeStCSV();showToast("Rückgängig gemacht");R()}
+function deactivateStressor(id){if(!confirm("Stressor deaktivieren? Er bleibt in der Liste 'Verändern' und kann später wieder aktiviert werden."))return;const st=s.stressors.find(x=>x.id===id);if(st){st.status="open";st.activeMonth=null;saveLs();s.stEdit=null;s.stView="overview";R()}}
+function reactivateStressor(id){const st=s.stressors.find(x=>x.id===id);if(st){st.status="open";st.doneDate=null;st.activeMonth=null;saveLs();s.stEdit=null;s.stView="overview";showToast("Stressor reaktiviert");R()}}
+function deleteStressor(id){if(!confirm("Stressor löschen?"))return;s.stressors=s.stressors.filter(x=>x.id!==id);saveLs();if(s.stEdit===id){s.stEdit=null;s.stView="overview"}R()}
+function saveStDetail(){const st=s.stressors.find(x=>x.id===s.stEdit);if(!st)return;const str=$("st-strategy");const w=$("st-weight");const dd=$("st-due");if(str)st.strategy=str.value.trim();if(w)st.weight=parseInt(w.value)||1;if(dd)st.dueDate=dd.value;saveLs();if(s.stCsvHandle)writeStCSV();showToast("Gespeichert")}
+function addMeasure(){const st=s.stressors.find(x=>x.id===s.stEdit);if(!st)return;const el=$("st-measure-input");const val=el?el.value.trim():"";if(!val){warn("st-measure-input");return}st.measures.push({text:val,done:false});saveLs();R()}
+function toggleMeasure(idx){const st=s.stressors.find(x=>x.id===s.stEdit);if(!st)return;st.measures[idx].done=!st.measures[idx].done;saveLs();R()}
+function delMeasure(idx){const st=s.stressors.find(x=>x.id===s.stEdit);if(!st)return;st.measures.splice(idx,1);saveLs();R()}
+
+// Print
+function getON(entry){if(entry.type==="reframe")return{type:"Reframing",old:entry.data.thought,neu:entry.data.reframe,meta:entry.data.distortion};if(entry.type==="beliefs")return{type:"Glaubenssatz",old:entry.data.oldBelief,neu:entry.data.newBelief,meta:entry.data.evidence};if(entry.type==="anchor")return{type:"Ankern",old:"",neu:entry.data.notes||"Ankern abgeschlossen",meta:""};if(entry.type==="future"){const last=entry.data[String(FP.length-1)]||"";return{type:"Zukunfts-Ich",old:"",neu:last,meta:""}}return null}
+function togglePS(id){s.printSel.includes(id)?s.printSel=s.printSel.filter(x=>x!==id):s.printSel.push(id);R()}
+function selAllP(){const p=s.journal.filter(e=>e.type==="reframe"||e.type==="beliefs");s.printSel.length===p.length?s.printSel=[]:s.printSel=p.map(e=>e.id);R()}
+function doPrint(){const sel=s.journal.filter(e=>s.printSel.includes(e.id));if(!sel.length)return;const pages=[];for(let i=0;i<sel.length;i+=8)pages.push(sel.slice(i,i+8));let html="";pages.forEach(pg=>{html+='<div class="print-grid">';pg.forEach(e=>{const d=getON(e);if(!d)return;html+='<div class="print-card"><div class="pc-type">'+E(d.type)+'</div>';if(d.old)html+='<div class="pc-old">«'+E(d.old)+'»</div><div class="pc-arrow">↓</div>';html+='<div class="pc-new">«'+E(d.neu)+'»</div>';if(d.meta)html+='<div class="pc-meta">'+E(d.meta)+'</div>';html+='</div>'});for(let j=pg.length;j<8;j++)html+='<div class="print-card"></div>';html+='</div>'});$("print-area").innerHTML=html;setTimeout(()=>window.print(),200)}
+function printStressor(id){const st=s.stressors.find(x=>x.id===id);if(!st)return;let html='<div class="sp-page"><div class="sp-title">'+E(st.text)+'</div><div class="sp-label">Kategorie</div><div class="sp-text">'+E(CAT_LABELS[st.category]||"-")+'</div>';if(st.weight)html+='<div class="sp-label">Gewicht</div><div class="sp-text">'+st.weight+' / 10</div>';if(st.dueDate)html+='<div class="sp-label">Fällig</div><div class="sp-text">'+FDshort(st.dueDate+"T00:00:00")+'</div>';if(st.strategy)html+='<div class="sp-label">Strategie</div><div class="sp-text">'+E(st.strategy)+'</div>';if(st.measures.length>0){html+='<div class="sp-label">Massnahmen</div>';st.measures.forEach(m=>{html+='<div class="sp-measure">'+(m.done?"✓ ":"○ ")+E(m.text)+'</div>'})}html+='</div>';$("print-area").innerHTML=html;setTimeout(()=>window.print(),200)}
+function printAbschuss(){const done=s.stressors.filter(x=>x.status==="done").sort((a,b)=>new Date(b.doneDate)-new Date(a.doneDate));if(!done.length){showToast("Keine erledigten Stressoren.");return}let html='<div class="sp-page"><div class="sp-title">Abschussliste – Erledigte Stressoren</div>';done.forEach(st=>{html+='<div class="sp-done-item"><span>'+E(st.text)+'</span><span>'+FDshort(st.doneDate)+'</span></div>'});html+='</div>';$("print-area").innerHTML=html;setTimeout(()=>window.print(),200)}
+
+function PB(c,t){return'<div class="progress-bar"><div class="progress-track"><div class="progress-fill" style="width:'+Math.round(c/t*100)+'%"></div></div><span class="progress-label">'+c+'/'+t+'</span></div>'}
+
+function R(){if(s.page!=="sleep"&&(s.slPractice||s.slStep>0||s.slTimerI||s.slTimerRun||s.slTimerSec>0||Object.keys(s.slAns).length>0))slReset();const hb=s.page!=="focus"&&s.page!=="loading";let hr="";if(s.stats.total>0&&hb)hr+='<div style="font-size:13px;color:var(--c-text-soft);background:var(--c-accent-soft);padding:4px 12px;border-radius:20px;font-weight:500">'+s.stats.total+' ✓</div>';if(hb)hr+='<button onclick="s.page===\'dashboard\'?resetAll():alert(\'Nur vom Dashboard aus möglich\')" title="Zurücksetzen" style="background:none;border:none;cursor:pointer;font-size:14px;color:var(--c-text-soft);padding:4px 8px;transition:var(--transition)" onmouseover="this.style.color=\'var(--c-danger)\'" onmouseout="this.style.color=\'var(--c-text-soft)\'">↺</button>';const backBtn=s.page!=="focus"?'<button class="btn btn-ghost" onclick="s.page=\'focus\';R()" title="Zurück zu Werten">← Werte</button>':"";let modalHtml="";if(s.modal){modalHtml='<div class="modal-overlay" onclick="if(event.target===this)closeModal()">'+s.modal+'</div>'}$("app").innerHTML='<header class="'+(hb?"has-border":"")+'"><div class="logo" onclick="goHome()">Mindshift</div><div class="flex ac g12">'+backBtn+hr+'</div></header><main>'+RP()+'</main>'+modalHtml}
+
+function RP(){switch(s.page){case "loading":return'<div class="tc" style="padding:100px 0;animation:fadeIn .5s"><div style="font-family:var(--font-display);font-size:32px;font-weight:700;color:var(--c-primary);margin-bottom:8px">Mindshift</div><div style="color:var(--c-text-soft)">Wird geladen...</div></div>';case "focus":return rFocus();case "dashboard":return rDash();case "journal":return rJournal();case "reframe":return rReframe();case "beliefs":return rBeliefs();case "anchor":return rAnchor();case "future":return rFuture();case "print":return rPrint();case "stress":return rStress();case "sleep":return rSleep();default:return""}}
+
+// === FOCUS ===
+function rFocus(){const usedIds=new Set(s.focus.map(f=>f.id));const chips=PRESETS.map(p=>{const used=usedIds.has(p.id);return'<div class="insp-chip '+(used?"used":"")+'" onclick="'+(used?"":"addPreset('"+p.id+"')")+'" title="'+p.desc+'">'+p.icon+" "+p.label+'</div>'}).join("");let cards="";if(s.focus.length>0){cards=s.focus.map((f,i)=>{const showP=s.emojiPicker===i;const eg=showP?'<div class="emoji-grid">'+EMOJIS.map(em=>'<div class="emoji-opt" onclick="setEmoji('+i+",'"+em+"')\">" +em+'</div>').join("")+'</div>':"";return'<div class="focus-card" style="animation-delay:'+i*.05+'s"><div class="fc-row"><div style="position:relative"><div class="fc-icon" onclick="s.emojiPicker=s.emojiPicker==='+i+'?null:'+i+';R()">'+f.icon+'</div>'+eg+'</div><input class="fc-label" type="text" value="'+E(f.label)+'" onchange="updLabel('+i+',this.value)" onclick="event.stopPropagation()"><button class="fc-remove" onclick="rmFocus('+i+')">✕</button></div></div>'}).join("")}const full=s.focus.length>=3;const addB=!full?'<div class="add-row"><input id="customVal" type="text" placeholder="Eigenen Wert eingeben..." style="flex:1" onkeydown="if(event.key===\'Enter\')addCustom()"><button class="btn btn-secondary btn-sm" onclick="addCustom()">+ Hinzufügen</button></div>':"";const w=full?'<p style="color:var(--c-text-soft);font-size:13px;text-align:center">Maximum erreicht (3).</p>':"";return'<div style="animation:fadeIn .5s" onclick="if(s.emojiPicker!==null){s.emojiPicker=null;R()}"><div class="tc mb32"><h1 style="font-size:36px;margin-bottom:8px">Dein Fokus</h1><p style="color:var(--c-text-soft);font-size:17px;max-width:480px;margin:0 auto">Wähle bis zu 3 Werte. Nutze die Vorschläge als Inspiration oder gib eigene ein.</p></div><div style="margin-bottom:24px"><div style="font-size:12px;text-transform:uppercase;letter-spacing:.08em;color:var(--c-accent);font-weight:600;margin-bottom:10px">Inspiration</div><div class="flex fw g8">'+chips+'</div></div><div style="margin-bottom:20px"><div style="font-size:12px;text-transform:uppercase;letter-spacing:.08em;color:var(--c-accent);font-weight:600;margin-bottom:10px">Deine Werte '+(s.focus.length>0?"("+s.focus.length+"/3)":"")+'</div>'+(s.focus.length===0?'<p style="color:var(--c-text-soft);font-size:14px;margin-bottom:12px">Klicke oben oder gib unten einen eigenen Wert ein.</p>':'')+'<div class="grid mb16" style="gap:10px">'+cards+'</div>'+addB+w+'</div><div class="tc" style="margin-top:32px"><button class="btn btn-primary" onclick="confirmF()" '+(s.focus.length===0?'style="opacity:0.4;cursor:not-allowed"':'')+'>Weiter mit '+s.focus.length+' '+(s.focus.length===1?'Wert':'Werten')+' →</button></div></div>'}
+function addPreset(id){if(s.focus.length>=3||s.focus.find(f=>f.id===id))return;const p=PRESETS.find(q=>q.id===id);if(p)s.focus.push({id:p.id,label:p.label,icon:p.icon});R()}
+function addCustom(){if(s.focus.length>=3)return;const el=$("customVal");const val=el?el.value.trim():"";if(!val)return;s.focus.push({id:"c_"+Date.now(),label:val,icon:"✨"});R()}
+function rmFocus(i){s.focus.splice(i,1);s.emojiPicker=null;R()}
+function updLabel(i,val){if(val.trim())s.focus[i].label=val.trim()}
+function setEmoji(i,em){s.focus[i].icon=em;s.emojiPicker=null;R()}
+
+// === DASHBOARD ===
+function rDash(){const tags=s.focus.map(f=>'<span class="tag">'+f.icon+" "+f.label+"</span>").join("");let sb="";if(s.stats.total>0){const sk=s.stats.streak>0?'<span style="color:var(--c-accent);font-weight:600">'+s.stats.streak+" "+(s.stats.streak===1?"Tag":"Tage")+" in Folge</span>":"";sb='<div style="background:var(--c-highlight);border-radius:var(--radius);padding:14px 20px;margin-bottom:24px;font-size:14px;border:1px solid var(--c-accent-soft);display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px"><span><strong>'+s.stats.total+'</strong> '+(s.stats.total===1?"Übung":"Übungen")+' absolviert</span>'+sk+'</div>'}let csvBar;if(s.csvStatus==="linked")csvBar='<div class="csv-bar linked"><div class="csv-dot on"></div><span style="flex:1">CSV: <strong>'+E(s.csvName)+'</strong></span><button class="btn btn-ghost btn-sm" onclick="unlinkCSV()" style="padding:4px 10px;font-size:12px">Trennen</button></div>';else csvBar='<div class="csv-bar unlinked"><div class="csv-dot off"></div><span style="flex:1">Keine CSV</span><div class="flex g8"><button class="btn btn-secondary btn-sm" onclick="linkCSV()">CSV öffnen</button><button class="btn btn-primary btn-sm" onclick="newCSV()">Neue CSV</button></div></div>';
+const sleepCount=s.sleepJ.length;
+const sleepQs=s.sleepJ.map(e=>parseFloat(e.quality)).filter(q=>!isNaN(q));
+const avgQuality=sleepQs.length>0?Math.round(sleepQs.reduce((a,b)=>a+b,0)/sleepQs.length*10)/10:0;
+const sleepCard='<div class="exc" onclick="slReset();s.slPractice=\'journal\';s.page=\'sleep\';R()" style="animation:fadeInUp .4s ease .32s both"><div style="font-size:32px;margin-bottom:12px">😴</div><div style="font-family:var(--font-display);font-size:20px;font-weight:600;margin-bottom:6px;color:var(--c-primary)">Schlaf-Schnellprotokoll</div><div style="font-size:14px;color:var(--c-text-soft);margin-bottom:12px">Einschlaf-Gedanken direkt erfassen</div><div style="display:flex;justify-content:space-between;align-items:center"><span style="font-size:12px;color:var(--c-accent);font-weight:600;text-transform:uppercase;letter-spacing:.05em">'+(sleepCount>0?sleepCount+" ×":"")+'</span>'+(avgQuality>0?'<span style="font-size:12px;color:var(--c-text-soft)">Ø '+avgQuality+'/10</span>':'')+'</div></div>';
+const cards=EXS.map((e,i)=>{const cn=s.stats[e.id]>0?'<span style="font-size:12px;color:var(--c-text-soft)">'+s.stats[e.id]+'× gemacht</span>':"";return'<div class="exc" onclick="startEx(\''+e.id+'\')" style="animation:fadeInUp .4s ease '+i*.08+'s both"><div style="font-size:32px;margin-bottom:12px">'+e.icon+'</div><div style="font-family:var(--font-display);font-size:20px;font-weight:600;margin-bottom:6px;color:var(--c-primary)">'+e.title+'</div><div style="font-size:14px;color:var(--c-text-soft);margin-bottom:12px">'+e.desc+'</div><div style="display:flex;justify-content:space-between;align-items:center"><span style="font-size:12px;color:var(--c-accent);font-weight:600;text-transform:uppercase;letter-spacing:.05em">'+e.time+'</span>'+cn+'</div></div>'}).join("");
+// Stressor card on dashboard
+const stCount=s.stressors.length;const stActive=getActiveStressor();const stDone=s.stressors.filter(x=>x.status==="done").length;
+const stCard='<div class="exc" onclick="s.stView=\'overview\';s.page=\'stress\';R()" style="animation:fadeInUp .4s ease .32s both"><div style="font-size:32px;margin-bottom:12px">🎯</div><div style="font-family:var(--font-display);font-size:20px;font-weight:600;margin-bottom:6px;color:var(--c-primary)">Stressoren</div><div style="font-size:14px;color:var(--c-text-soft);margin-bottom:12px">Stressoren taxieren und gezielt abarbeiten</div><div style="display:flex;justify-content:space-between;align-items:center"><span style="font-size:12px;color:var(--c-accent);font-weight:600;text-transform:uppercase;letter-spacing:.05em">1 pro Monat</span>'+(stCount>0?'<span style="font-size:12px;color:var(--c-text-soft)">'+stCount+' erfasst'+(stDone>0?', '+stDone+' erledigt':'')+'</span>':'')+'</div></div>';
+const toolBtns=(s.journal.length>0||s.sleepJ.length>0)?'<div class="tools-bar">'+(s.journal.length>0?'<button class="btn btn-secondary btn-sm" onclick="exportCSV()">↓ CSV Journal</button>':'')+(s.sleepJ.length>0?'<button class="btn btn-secondary btn-sm" onclick="exportSlCSV()">↓ CSV Schlaf</button>':'')+'<button class="btn btn-secondary btn-sm" onclick="s.printSel=[];s.page=\'print\';R()">🖨 Drucken</button></div>':"";
+return'<div style="animation:fadeIn .5s"><div style="display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:24px"><div><h1 style="font-size:32px;margin-bottom:8px">Dein Training</h1><div class="flex fw g8">'+tags+'</div></div><button class="btn btn-ghost" onclick="s.page=\'focus\';R()" style="font-size:13px">Fokus ändern</button></div>'+csvBar+sb+'<div class="grid grid-ex mb24">'+cards+stCard+sleepCard+'</div><div class="jl" onclick="s.jf=\'all\';s.page=\'journal\';R()"><div class="flex ac g12"><span style="font-size:24px">📖</span><div><div style="font-weight:600;font-size:15px">Dein Journal</div><div style="font-size:13px;color:var(--c-text-soft)">'+s.journal.length+' '+(s.journal.length===1?"Eintrag":"Einträge")+'</div></div></div><span style="color:var(--c-text-soft)">→</span></div><div style="display:flex;gap:12px;flex-wrap:wrap;margin-top:24px"><button class="btn btn-primary btn-lg" style="flex:1;min-width:200px" onclick="saveAll();showToast(\'Gespeichert\')">💾 Speichern (localStorage)</button></div>'+toolBtns+'</div>'}
+
+// === STRESSOREN ===
+function rStress(){if(s.stView==="detail"&&s.stEdit)return rStDetail();return rStOverview()}
+function rStOverview(){
+const uncategorized=s.stressors.filter(x=>!x.category);
+const veraendern=s.stressors.filter(x=>x.category==="veraendern"&&x.status!=="done");
+const wegschieben=s.stressors.filter(x=>x.category==="wegschieben");
+const akzeptieren=s.stressors.filter(x=>x.category==="akzeptieren");
+const done=s.stressors.filter(x=>x.status==="done");
+const active=getActiveStressor();
+const month=new Date().toLocaleDateString("de-CH",{month:"long",year:"numeric"});
+
+let html='<div style="animation:fadeIn .5s"><button class="btn btn-ghost" onclick="s.page=\'dashboard\';R()" style="margin-bottom:16px;padding:6px 0">← Zurück</button><h2 style="font-size:28px;margin-bottom:8px">Stressoren</h2><p style="color:var(--c-text-soft);margin-bottom:24px;font-size:15px">Erfasse, taxiere und bearbeite gezielt – einen pro Monat.</p>';
+
+// Input
+html+='<div class="flex g8 mb24"><input id="st-input" type="text" placeholder="Neuen Stressor eingeben..." style="flex:1" onkeydown="if(event.key===\'Enter\')addStressor()"><button class="btn btn-primary btn-sm" onclick="addStressor()">+ Erfassen</button></div>';
+
+// Uncategorized
+if(uncategorized.length>0){html+='<div class="st-section"><div class="st-section-title" style="color:var(--c-warn)">⚠ Noch nicht taxiert ('+uncategorized.length+')</div><div class="grid" style="gap:8px">';uncategorized.forEach(st=>{html+='<div class="st-card"><div style="font-size:15px;font-weight:500;margin-bottom:12px">'+E(st.text)+'</div><div class="flex g8 fw"><button class="btn btn-sm btn-secondary" onclick="catStressor(\''+st.id+'\',\'veraendern\')">🔧 Verändern</button><button class="btn btn-sm btn-secondary" onclick="catStressor(\''+st.id+'\',\'wegschieben\')">🚀 Wegschieben</button><button class="btn btn-sm btn-secondary" onclick="catStressor(\''+st.id+'\',\'akzeptieren\')">🧘 Akzeptieren</button><button class="fc-remove" onclick="deleteStressor(\''+st.id+'\')" style="margin-left:auto">✕</button></div></div>'});html+='</div></div>'}
+
+// Active stressor highlight
+if(active){html+='<div class="st-section"><div class="st-section-title" style="color:var(--c-accent)">🔥 Aktiv im '+month+'</div><div class="st-card st-active" style="cursor:pointer" onclick="s.stEdit=\''+active.id+'\';s.stView=\'detail\';R()"><div style="display:flex;justify-content:space-between;align-items:flex-start"><div><div style="font-size:16px;font-weight:600;margin-bottom:6px">'+E(active.text)+'</div>'+(active.strategy?'<div style="font-size:13px;color:var(--c-text-soft);margin-bottom:6px">Strategie: '+E(active.strategy)+'</div>':'')+'<div style="font-size:12px;color:var(--c-text-soft)">'+active.measures.filter(m=>m.done).length+'/'+active.measures.length+' Massnahmen</div></div><div style="text-align:right">'+(active.weight?weightDots(active.weight):'')+(active.dueDate?'<div style="font-size:12px;color:var(--c-text-soft);margin-top:4px">Fällig: '+FDshort(active.dueDate+"T00:00:00")+'</div>':'')+'</div></div></div></div>'}
+
+// Verändern (nicht aktiv)
+const vOpen=veraendern.filter(x=>x.status!=="active");
+if(vOpen.length>0){html+='<div class="st-section"><div class="st-section-title" style="color:#C8956C">🔧 Verändern ('+vOpen.length+')</div><div class="grid" style="gap:8px">';vOpen.forEach(st=>{const canAct=canActivate();html+='<div class="st-card"><div style="display:flex;justify-content:space-between;align-items:center"><div style="font-size:15px;font-weight:500">'+E(st.text)+'</div><div class="flex g8">'+(canAct?'<button class="btn btn-sm btn-accent" onclick="activateStressor(\''+st.id+'\')">Aktivieren</button>':'<span style="font-size:12px;color:var(--c-text-soft)">Nächsten Monat</span>')+'<button class="fc-remove" onclick="deleteStressor(\''+st.id+'\')">✕</button></div></div></div>'});html+='</div></div>'}
+
+// Wegschieben
+if(wegschieben.length>0){html+='<div class="st-section"><div class="st-section-title" style="color:#6B5B8D">🚀 Wegschieben ('+wegschieben.length+')</div><div class="grid" style="gap:8px">';wegschieben.forEach(st=>{html+='<div class="st-card" style="opacity:0.7"><div style="display:flex;justify-content:space-between;align-items:center"><div style="font-size:14px;color:var(--c-text-soft)">'+E(st.text)+'</div><button class="fc-remove" onclick="deleteStressor(\''+st.id+'\')">✕</button></div></div>'});html+='</div></div>'}
+
+// Akzeptieren
+if(akzeptieren.length>0){html+='<div class="st-section"><div class="st-section-title" style="color:var(--c-success)">🧘 Akzeptieren ('+akzeptieren.length+')</div><div class="grid" style="gap:8px">';akzeptieren.forEach(st=>{html+='<div class="st-card" style="opacity:0.7"><div style="display:flex;justify-content:space-between;align-items:center"><div style="font-size:14px;color:var(--c-text-soft)">'+E(st.text)+'</div><button class="fc-remove" onclick="deleteStressor(\''+st.id+'\')">✕</button></div></div>'});html+='</div></div>'}
+
+// Abschussliste
+if(done.length>0){html+='<div class="st-section"><div class="st-section-title" style="color:var(--c-success)">✓ Abschussliste ('+done.length+')</div><div class="grid" style="gap:8px">';done.forEach(st=>{html+='<div class="st-card st-done"><div style="display:flex;justify-content:space-between;align-items:flex-start;gap:12px"><div style="flex:1"><div style="font-size:14px;text-decoration:line-through;color:var(--c-text-soft)">'+E(st.text)+'</div><div style="font-size:12px;color:var(--c-success);margin-top:2px">Erledigt am '+FDshort(st.doneDate)+'</div></div><div class="flex g6" style="flex-wrap:wrap"><button class="btn btn-sm btn-accent" onclick="reactivateStressor(\''+st.id+'\')" title="Reaktivieren">↩</button><button class="fc-remove" onclick="deleteStressor(\''+st.id+'\')" title="Löschen">✕</button></div></div></div>'});html+='</div></div>'}
+
+// CSV + tools
+let stCsvBar;if(s.stCsvStatus==="linked")stCsvBar='<div class="csv-bar linked"><div class="csv-dot on"></div><span style="flex:1">Stressoren-CSV: <strong>'+E(s.stCsvName)+'</strong></span><button class="btn btn-ghost btn-sm" onclick="s.stCsvHandle=null;s.stCsvName=null;s.stCsvStatus=\'unlinked\';R()" style="padding:4px 10px;font-size:12px">Trennen</button></div>';else stCsvBar='<div class="csv-bar unlinked"><div class="csv-dot off"></div><span style="flex:1">Keine Stressoren-CSV</span><div class="flex g8"><button class="btn btn-secondary btn-sm" onclick="linkStCSV()">CSV öffnen</button><button class="btn btn-primary btn-sm" onclick="newStCSV()">Neue CSV</button></div></div>';
+html+=stCsvBar;
+if(s.stressors.length>0)html+='<div class="tools-bar"><button class="btn btn-secondary btn-sm" onclick="exportStCSV()">↓ Stressoren-CSV</button>'+(done.length>0?'<button class="btn btn-secondary btn-sm" onclick="printAbschuss()">🖨 Abschussliste</button>':'')+'</div>';
+html+='</div>';return html}
+
+function rStDetail(){const st=s.stressors.find(x=>x.id===s.stEdit);if(!st)return rStOverview();const isDone=st.status==="done";
+let html='<div style="animation:fadeIn .5s"><button class="btn btn-ghost" onclick="s.stView=\'overview\';R()" style="margin-bottom:16px;padding:6px 0">← Zurück</button><h2 style="font-size:28px;margin-bottom:8px">'+E(st.text)+'</h2><div class="flex g8 ac mb24"><span class="st-cat '+st.category+'">'+CAT_ICONS[st.category]+" "+CAT_LABELS[st.category]+'</span>'+(isDone?'<span style="font-size:13px;color:var(--c-success);font-weight:600">✓ Erledigt</span>':'<span style="font-size:13px;color:var(--c-text-soft)">Aktiv</span>')+'</div>';
+
+if(!isDone){
+// Editable fields
+html+='<div class="sc"><div class="grid" style="gap:16px"><div><label style="display:block;font-weight:600;font-size:14px;margin-bottom:6px">Strategie</label><textarea id="st-strategy" rows="3" placeholder="Wie willst du diesen Stressor verändern?" onchange="saveStDetail()">'+(st.strategy?E(st.strategy):'')+'</textarea></div><div style="display:flex;gap:16px"><div style="flex:1"><label style="display:block;font-weight:600;font-size:14px;margin-bottom:6px">Gewicht (1–10)</label><input id="st-weight" type="number" min="1" max="10" value="'+(st.weight||5)+'" style="width:100%" onchange="saveStDetail()"></div><div style="flex:1"><label style="display:block;font-weight:600;font-size:14px;margin-bottom:6px">Fällig bis</label><input id="st-due" type="date" value="'+(st.dueDate||"")+'" style="width:100%" onchange="saveStDetail()"></div></div></div><div style="margin-top:16px"><button class="btn btn-primary btn-sm" onclick="saveStDetail()">Speichern</button></div></div>';
+
+// Measures
+html+='<div class="mb24"><h3 style="font-size:18px;margin-bottom:12px">Massnahmen</h3><div class="flex g8 mb16"><input id="st-measure-input" type="text" placeholder="Neue Massnahme..." style="flex:1" onkeydown="if(event.key===\'Enter\')addMeasure()"><button class="btn btn-secondary btn-sm" onclick="addMeasure()">+</button></div>';
+if(st.measures.length>0){html+='<div class="grid" style="gap:6px">';st.measures.forEach((m,i)=>{html+='<div class="st-measure"><input type="checkbox" '+(m.done?"checked":"")+' onchange="toggleMeasure('+i+')" style="cursor:pointer"><span class="'+(m.done?"st-measure-done":"")+'">'+E(m.text)+'</span><button class="fc-remove" onclick="delMeasure('+i+')" style="margin-left:auto;font-size:14px">✕</button></div>'});html+='</div>'}else html+='<p style="color:var(--c-text-soft);font-size:14px">Noch keine Massnahmen.</p>';
+html+='</div>';
+
+// Actions
+html+='<div class="flex g12 fw" style="margin-bottom:24px"><button class="btn btn-primary btn-lg" style="flex:1" onclick="saveStDetail();showToast(\'Gespeichert\')">💾 Speichern (localStorage)</button></div><div class="flex g12 fw">'+(st.lastSnapshot?'<button class="btn btn-accent" onclick="undoStressor(\''+st.id+'\')">↩ Rückgängig</button>':'')+'<button class="btn btn-primary" onclick="completeStressor(\''+st.id+'\')">✓ Als erledigt</button><button class="btn btn-secondary" onclick="deactivateStressor(\''+st.id+'\')">↩ Deaktivieren</button><button class="btn btn-secondary" onclick="printStressor(\''+st.id+'\')">🖨 Drucken</button></div>';
+}else{
+// Read-only for done stressors
+if(st.strategy)html+='<div class="sc"><div style="font-weight:600;font-size:14px;margin-bottom:6px">Strategie</div><div style="font-size:15px;color:var(--c-text-soft)">'+E(st.strategy)+'</div>'+(st.weight?'<div style="margin-top:12px">'+weightDots(st.weight)+'</div>':'')+'</div>';
+if(st.measures.length>0){html+='<div class="mb24"><h3 style="font-size:18px;margin-bottom:12px">Massnahmen</h3><div class="grid" style="gap:6px">';st.measures.forEach(m=>{html+='<div class="st-measure"><span style="color:'+(m.done?'var(--c-success)':'var(--c-text-soft)')+'">'+( m.done?"✓":"○")+'</span><span class="'+(m.done?"st-measure-done":"")+'">'+E(m.text)+'</span></div>'});html+='</div></div>'}
+html+='<div class="flex g12"><button class="btn btn-secondary" onclick="printStressor(\''+st.id+'\')">🖨 Drucken</button></div>';
+}
+html+='</div>';return html}
+
+// === JOURNAL ===
+function rJournal(){const TY={reframe:"Reframing",beliefs:"Glaubenssatz",anchor:"Ankern",future:"Zukunfts-Ich",sleep:"Schlaf"};const CO={reframe:"#2D5F54",beliefs:"#C8956C",anchor:"#3D8B6E",future:"#6B5B8D"};const btns=[["all","Alle"],["reframe","Reframing"],["beliefs","Glaubenssatz"],["anchor","Ankern"],["future","Zukunfts-Ich"],["sleep","Schlaf"]].map(x=>'<button class="fb '+(s.jf===x[0]?"active":"")+'" onclick="s.jf=\''+x[0]+'\';R()">'+x[1]+'</button>').join("");let fl=s.jf==="all"?s.journal:(s.jf==="sleep"?s.sleepJ.map(e=>({id:e.id,type:"sleep",date:e.date,data:e})):s.journal.filter(e=>e.type===s.jf));fl=fl.slice().sort((a,b)=>new Date(b.date)-new Date(a.date));let en="";if(!fl.length)en='<p style="color:var(--c-text-soft);text-align:center;padding:40px">Noch keine Einträge.</p>';else en=fl.map((e,i)=>{const c=CO[e.type]||"var(--c-primary)";let ct="";if(e.type==="sleep"){const d=e.data;const pn=(SL_PRACTICES.find(p=>p.id===d.relaxation)||{}).name||d.relaxation||"";ct='<div class="grid" style="gap:10px">'+(d.worry?'<div class="bos"><div style="font-size:11px;font-weight:600;color:var(--c-danger);margin-bottom:4px">ALTER GEDANKE</div><div style="font-size:14px;font-style:italic">«'+E(d.worry)+'»</div></div>':'')+(d.reframe?'<div class="bns"><div style="font-size:11px;font-weight:600;color:var(--c-success);margin-bottom:4px">NEUER GEDANKE</div><div style="font-size:14px;font-weight:500">«'+E(d.reframe)+'»</div></div>':'')+'<div style="font-size:13px;color:var(--c-text-soft)">'+[d.quality?"Qualität "+E(d.quality)+"/10":"",d.time_to_sleep?"Einschlafen "+E(d.time_to_sleep)+" Min.":"",d.awakenings?"Nachtwachen "+E(d.awakenings):"",pn?"Technik: "+E(pn):""].filter(Boolean).join(" · ")+'</div>'+(d.notes?'<div style="font-size:14px;color:var(--c-text-soft)">'+E(d.notes)+'</div>':'')+'</div>'}else if(e.type==="reframe")ct='<div class="grid" style="gap:10px"><div class="bos"><div style="font-size:11px;font-weight:600;color:var(--c-danger);margin-bottom:4px">ALTER GEDANKE</div><div style="font-size:14px;font-style:italic">«'+E(e.data.thought)+'»</div></div><div class="bns"><div style="font-size:11px;font-weight:600;color:var(--c-success);margin-bottom:4px">NEUER GEDANKE</div><div style="font-size:14px;font-weight:500">«'+E(e.data.reframe)+'»</div></div>'+(e.data.distortion?'<div style="font-size:13px;color:var(--c-text-soft)">Denkmuster: '+E(e.data.distortion)+'</div>':'')+'</div>';else if(e.type==="beliefs")ct='<div class="grid" style="gap:10px"><div class="bos"><div style="font-size:11px;font-weight:600;color:var(--c-danger);margin-bottom:4px">ALTER GLAUBENSSATZ</div><div style="font-size:14px;font-style:italic">«'+E(e.data.oldBelief)+'»</div></div><div class="bns"><div style="font-size:11px;font-weight:600;color:var(--c-success);margin-bottom:4px">NEUER GLAUBENSSATZ</div><div style="font-size:14px;font-weight:500">«'+E(e.data.newBelief)+'»</div></div>'+(e.data.evidence?'<div style="font-size:13px;color:var(--c-text-soft)">Beweis: '+E(e.data.evidence)+'</div>':'')+'</div>';else if(e.type==="anchor")ct='<div style="font-size:14px;color:var(--c-text-soft)">'+(e.data.notes?E(e.data.notes):"Ankern-Übung abgeschlossen.")+'</div>';else if(e.type==="future")ct=Object.entries(e.data).map(kv=>'<div style="font-size:14px;line-height:1.6;margin-bottom:8px"><span style="color:var(--c-accent);font-weight:600;font-size:12px">'+E((FP[parseInt(kv[0])]||"").split("?")[0].split(".")[0])+'</span><div style="margin-top:2px">'+E(kv[1])+'</div></div>').join("");return'<div class="je" style="border-left:4px solid '+c+';animation-delay:'+i*.04+'s"><div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px"><div class="flex g8 ac"><span style="font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:.08em;color:'+c+';background:'+c+'15;padding:3px 10px;border-radius:12px">'+TY[e.type]+'</span><span style="font-size:12px;color:var(--c-text-soft)">'+FD(e.date)+'</span></div><button onclick="delE(\''+e.id+'\')" style="background:none;border:none;color:var(--c-text-soft);cursor:pointer;font-size:16px;padding:4px 8px" title="Löschen">✕</button></div>'+ct+'</div>'}).join("");return'<div style="animation:fadeIn .5s"><button class="btn btn-ghost" onclick="s.page=\'dashboard\';R()" style="margin-bottom:16px;padding:6px 0">← Zurück</button><h2 style="font-size:28px;margin-bottom:8px">Dein Journal</h2><p style="color:var(--c-text-soft);margin-bottom:20px;font-size:15px">'+s.journal.length+' '+(s.journal.length===1?"Eintrag":"Einträge")+'</p><div class="flex fw g8 mb24">'+btns+'</div><div class="grid g16">'+en+'</div></div>'}
+
+// === PRINT ===
+function rPrint(){const printable=s.journal.filter(e=>e.type==="reframe"||e.type==="beliefs").sort((a,b)=>new Date(b.date)-new Date(a.date));const allSel=s.printSel.length===printable.length&&printable.length>0;const sc=s.printSel.length;const pc=Math.ceil(sc/8);let items="";if(!printable.length)items='<p style="color:var(--c-text-soft);text-align:center;padding:40px">Noch keine druckbaren Einträge.</p>';else items=printable.map((e,i)=>{const sel=s.printSel.includes(e.id);const d=getON(e);return'<div class="ps-item '+(sel?"selected":"")+'" onclick="togglePS(\''+e.id+'\')" style="animation:fadeInUp .3s ease '+i*.03+'s both"><div class="ps-check">'+(sel?"✓":"")+'</div><div style="flex:1;min-width:0"><div style="display:flex;gap:8px;align-items:center;margin-bottom:6px"><span style="font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:.08em;color:var(--c-text-soft)">'+E(d.type)+'</span><span style="font-size:11px;color:var(--c-text-soft)">'+FD(e.date)+'</span></div><div style="font-size:13px;color:var(--c-danger);text-decoration:line-through;margin-bottom:3px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">«'+E(d.old)+'»</div><div style="font-size:14px;font-weight:500;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">«'+E(d.neu)+'»</div></div></div>'}).join("");return'<div style="animation:fadeIn .5s"><button class="btn btn-ghost" onclick="s.page=\'dashboard\';R()" style="margin-bottom:16px;padding:6px 0">← Zurück</button><h2 style="font-size:28px;margin-bottom:8px">Karten drucken</h2><p style="color:var(--c-text-soft);margin-bottom:20px;font-size:15px">8 Karten pro A4.</p>'+(printable.length>0?'<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:16px"><button class="btn btn-ghost btn-sm" onclick="selAllP()" style="padding:6px 12px">'+(allSel?"Keine":"Alle")+' ('+printable.length+')</button><div style="font-size:13px;color:var(--c-text-soft)">'+sc+' → '+pc+' '+(pc===1?"Seite":"Seiten")+'</div></div>':'')+'<div class="grid mb24" style="gap:8px">'+items+'</div>'+(sc>0?'<button class="btn btn-primary" onclick="doPrint()">🖨 '+sc+' Karten drucken</button>':'')+(s.sleepJ.length>0?'<div style="margin-top:24px"><h3 style="font-size:18px;margin-bottom:12px">Schlaf-Protokolle</h3><button class="btn btn-secondary" onclick="doSleepPrint()">🌙 Schlaf-Karten drucken</button></div>':'')+'</div>'}
+
+// === EXERCISES (unchanged logic) ===
+function rReframe(){if(s.rf.done)return rReframeR();const st=RS[s.rf.step],isDist=st.k==="distortion";let inp="";if(isDist){const sel=s.rf.dist?DIST.find(d=>d.id===s.rf.dist):null;let opts="";if(s.rf.showD)opts='<div class="grid" style="gap:8px;margin-top:12px;animation:fadeIn .2s">'+DIST.map(d=>'<div class="do '+(s.rf.dist===d.id?"active":"")+'" onclick="s.rf.dist=\''+d.id+'\';s.rf.showD=false;R()"><div style="font-weight:600;font-size:14px">'+d.name+'</div><div class="dd">'+d.desc+'</div><div class="de">'+d.ex+'</div></div>').join("")+'</div>';inp='<button style="background:var(--c-bg);border:1.5px solid var(--c-border);border-radius:var(--radius-sm);padding:12px 16px;width:100%;text-align:left;cursor:pointer;font-family:var(--font-body);font-size:15px;color:'+(sel?'var(--c-text)':'var(--c-text-soft)')+'" onclick="s.rf.showD=!s.rf.showD;R()">'+(sel?sel.name:'Denkmuster auswählen...')+' <span style="float:right">'+(s.rf.showD?'▲':'▼')+'</span></button>'+opts}else{inp='<textarea id="ta" rows="'+(s.rf.step===0?3:4)+'" placeholder="Schreib hier...">'+E(s.rf.ans[st.k]||"")+'</textarea>'}const bb=s.rf.step>0?'<button class="btn btn-secondary" onclick="rfBack()">← Zurück</button>':"";const nl=s.rf.step<RS.length-1?"Weiter →":"Abschliessen ✓";return'<div style="animation:fadeIn .5s"><button class="btn btn-ghost" onclick="s.page=\'dashboard\';R()" style="margin-bottom:16px;padding:6px 0">← Zurück</button><h2 style="font-size:28px;margin-bottom:8px">Gedanken-Reframing</h2><p style="color:var(--c-text-soft);margin-bottom:24px;font-size:15px">Schritt für Schritt zum neuen Gedanken.</p>'+PB(s.rf.step+1,RS.length)+'<div class="sc"><div style="font-size:12px;text-transform:uppercase;letter-spacing:.08em;color:var(--c-accent);font-weight:600;margin-bottom:8px">'+st.l+'</div><p style="font-size:17px;font-weight:500;margin-bottom:20px">'+st.p+'</p>'+inp+'</div><div class="flex g12">'+bb+'<button class="btn btn-primary" onclick="rfNext()">'+nl+'</button></div></div>'}
+function rReframeR(){const a=s.rf.ans;return'<div style="animation:fadeIn .5s"><h2 style="font-size:28px;margin-bottom:24px">Dein Reframing</h2><div class="grid g16 mb24"><div class="ro"><div style="font-size:12px;text-transform:uppercase;letter-spacing:.08em;margin-bottom:6px;opacity:.8">Alter Gedanke</div><div style="font-size:17px;font-style:italic">«'+E(a.thought)+'»</div></div><div class="tc" style="font-size:24px">↓</div><div class="rn"><div style="font-size:12px;text-transform:uppercase;letter-spacing:.08em;margin-bottom:6px;opacity:.8">Neuer Gedanke</div><div style="font-size:17px;font-weight:500">«'+E(a.reframe)+'»</div></div></div><div class="cd mb24" style="font-size:14px"><div style="font-weight:600;margin-bottom:8px">Erkanntes Denkmuster:</div><div style="color:var(--c-text-soft)">'+E(a.distortion)+'</div></div><div class="tip"><strong>Tipp:</strong> Wiederhole den neuen Gedanken bewusst, sobald der alte auftaucht.</div><div class="flex g12"><button class="btn btn-primary" onclick="done(\'reframe\',s.rf.ans)">Speichern ✓</button><button class="btn btn-secondary" onclick="startEx(\'reframe\')">Nochmal</button></div></div>'}
+function rBeliefs(){if(s.bl.phase==="result")return rBelR();if(s.bl.phase==="transform")return rBelT();const all=s.focus.flatMap(f=>(BD[f.id]||[]).map(b=>({text:b})));const items=all.map((b,i)=>{const a=s.bl.sel===i;return'<div class="bi '+(a?"active":"")+'" onclick="s.bl.sel='+i+';R()" style="animation:fadeInUp .3s ease '+i*.04+'s both">«'+E(b.text)+'»</div>'}).join("");const ca=s.bl.sel==="custom";const ci=ca?'<textarea id="ta" rows="2" placeholder="Mein limitierender Glaubenssatz...">'+E(s.bl.cust)+'</textarea>':"";const noP=all.length===0;return'<div style="animation:fadeIn .5s"><button class="btn btn-ghost" onclick="s.page=\'dashboard\';R()" style="margin-bottom:16px;padding:6px 0">← Zurück</button><h2 style="font-size:28px;margin-bottom:8px">Glaubenssatz-Transformer</h2><p style="color:var(--c-text-soft);margin-bottom:24px;font-size:15px">'+(noP?"Schreibe deinen limitierenden Glaubenssatz auf.":"Wähle einen Glaubenssatz oder schreibe deinen eigenen.")+'</p>'+(items?'<div class="grid mb20" style="gap:10px">'+items+'</div>':'')+'<div class="mb24"><div onclick="s.bl.sel=\'custom\';R()" style="font-weight:600;font-size:14px;margin-bottom:8px;cursor:pointer;color:'+(ca?"var(--c-primary)":"var(--c-text-soft)")+'">✏️ Eigenen Glaubenssatz eingeben</div>'+ci+'</div><button class="btn btn-primary" onclick="blToT()">Weiter →</button></div>'}
+function rBelT(){const ab=getAB();return'<div style="animation:fadeIn .5s"><button class="btn btn-ghost" onclick="s.bl.phase=\'select\';R()" style="margin-bottom:16px;padding:6px 0">← Zurück</button><h2 style="font-size:28px;margin-bottom:8px">Transformiere</h2><div class="bo mb24" style="font-size:15px;font-style:italic">«'+E(ab)+'»</div><div class="mb20"><label style="display:block;font-weight:600;font-size:15px;margin-bottom:8px">Neuer Glaubenssatz</label><p style="font-size:13px;color:var(--c-text-soft);margin-bottom:10px">Formuliere das Gegenteil – realistisch und kraftvoll.</p><textarea id="ta" rows="3" placeholder="Mein neuer Glaubenssatz...">'+E(s.bl.nb)+'</textarea></div><div class="mb24"><label style="display:block;font-weight:600;font-size:15px;margin-bottom:8px">Beweis (optional)</label><p style="font-size:13px;color:var(--c-text-soft);margin-bottom:10px">Nenne eine Situation, in der du das Gegenteil erlebt hast.</p><textarea id="ta2" rows="3" placeholder="Es gab eine Situation, in der...">'+E(s.bl.ev)+'</textarea></div><button class="btn btn-primary" onclick="blToR()">Transformation abschliessen ✓</button></div>'}
+function rBelR(){const ab=getAB();const ev=s.bl.ev?'<div class="cd mb24"><div style="font-weight:600;font-size:14px;margin-bottom:8px">Dein Beweis:</div><div style="font-size:14px;color:var(--c-text-soft)">'+E(s.bl.ev)+'</div></div>':"";return'<div style="animation:fadeIn .5s"><h2 style="font-size:28px;margin-bottom:24px">Transformation</h2><div class="grid g16 mb24"><div class="bo"><div style="font-size:12px;text-transform:uppercase;letter-spacing:.08em;margin-bottom:6px;color:var(--c-danger);font-weight:600">Alter Glaubenssatz</div><div style="font-size:16px;font-style:italic">«'+E(ab)+'»</div></div><div class="tc" style="font-size:24px">⚡</div><div class="bn"><div style="font-size:12px;text-transform:uppercase;letter-spacing:.08em;margin-bottom:6px;color:var(--c-success);font-weight:600">Neuer Glaubenssatz</div><div style="font-size:16px;font-weight:500">«'+E(s.bl.nb)+'»</div></div></div>'+ev+'<div class="tip"><strong>Tipp:</strong> Sprich den neuen Glaubenssatz jeden Morgen laut aus.</div><div class="flex g12"><button class="btn btn-primary" onclick="done(\'beliefs\',{oldBelief:getAB(),newBelief:s.bl.nb,evidence:s.bl.ev})">Speichern ✓</button><button class="btn btn-secondary" onclick="startEx(\'beliefs\')">Nochmal</button></div></div>'}
+function rAnchor(){const st=AS[s.an.step];let ft="";if(s.an.step===0)ft='<div class="flex fw g8 mb16">'+s.focus.map(f=>'<span class="tag tag-lg">'+f.icon+' '+f.label+'</span>').join("")+'</div>';let tb="";if(s.an.step===2){const p=(s.an.tmr/15)*360,bg=s.an.run?'conic-gradient(var(--c-primary) '+p+'deg,var(--c-border) 0deg)':s.an.tmr>=15?'var(--c-success)':'var(--c-border)',ic=s.an.tmr>=15?'var(--c-success)':'var(--c-primary)',it=s.an.tmr>=15?'✓':s.an.tmr+'s';let b2=s.an.tmr<15?'<button class="btn btn-accent" onclick="startTmr()" '+(s.an.run?'disabled':'')+'>'+(s.an.run?'Halte den Druck...':'Timer starten (15s)')+'</button>':'<p style="color:var(--c-success);font-weight:600">Anker gesetzt.</p>';tb='<div class="tc" style="margin-top:24px"><div class="tr" style="background:'+bg+';'+(s.an.run?'animation:pulse 1s ease infinite':'')+'"><div class="ti" style="color:'+ic+'">'+it+'</div></div>'+b2+'</div>'}let nb="";if(s.an.step===AS.length-1)nb='<div class="mb20"><label style="font-weight:600;font-size:14px;margin-bottom:8px;display:block">Notizen (optional)</label><textarea id="ta" rows="3" placeholder="Wie hat es sich angefühlt?">'+E(s.an.notes)+'</textarea></div>';const bb=s.an.step>0?'<button class="btn btn-secondary" onclick="s.an.step--;R()">← Zurück</button>':"";const nx=s.an.step<AS.length-1?'<button class="btn btn-primary" onclick="s.an.step++;R()">Weiter →</button>':'<button class="btn btn-primary" onclick="doneAn()">Speichern ✓</button>';return'<div style="animation:fadeIn .5s"><button class="btn btn-ghost" onclick="s.page=\'dashboard\';R()" style="margin-bottom:16px;padding:6px 0">← Zurück</button><h2 style="font-size:28px;margin-bottom:8px">Ankern</h2>'+PB(s.an.step+1,AS.length)+ft+'<div class="sc"><div style="font-size:12px;text-transform:uppercase;letter-spacing:.08em;color:var(--c-accent);font-weight:600;margin-bottom:12px">Schritt '+(s.an.step+1)+': '+st.t+'</div><p style="font-size:16px;white-space:pre-line;line-height:1.7">'+NL(st.i)+'</p>'+tb+'</div>'+nb+'<div class="flex g12">'+bb+nx+'</div></div>'}
+function rFuture(){if(s.fu.done)return rFutureR();const ql=s.focus.map(f=>f.label).join(", ");const pr=s.fu.step===0?FP[0]+"\n\nDeine Werte: "+ql+".":FP[s.fu.step];const bb=s.fu.step>0?'<button class="btn btn-secondary" onclick="fuBack()">← Zurück</button>':"";const nl=s.fu.step<FP.length-1?"Weiter →":"Abschliessen ✓";return'<div style="animation:fadeIn .5s"><button class="btn btn-ghost" onclick="s.page=\'dashboard\';R()" style="margin-bottom:16px;padding:6px 0">← Zurück</button><h2 style="font-size:28px;margin-bottom:8px">Zukunfts-Ich</h2><p style="color:var(--c-text-soft);margin-bottom:24px;font-size:15px">Erschaffe ein lebendiges Bild deines zukünftigen Selbst.</p>'+PB(s.fu.step+1,FP.length)+'<div class="sc"><p style="font-size:17px;font-weight:500;margin-bottom:20px;white-space:pre-line">'+NL(pr)+'</p><textarea id="ta" rows="4" placeholder="Beschreibe so lebendig wie möglich...">'+E(s.fu.ans[s.fu.step]||"")+'</textarea></div><div class="flex g12">'+bb+'<button class="btn btn-primary" onclick="fuNext()">'+nl+'</button></div></div>'}
+function rFutureR(){const ql=s.focus.map(f=>f.label).join(", ");const cards=FP.map((p,i)=>'<div class="cd" style="animation-delay:'+i*.08+'s"><div style="font-size:13px;color:var(--c-accent);font-weight:600;margin-bottom:8px">'+E(p.split("?")[0].split(".")[0])+'</div><div style="font-size:15px;line-height:1.6">'+E(s.fu.ans[i]||"")+'</div></div>').join("");const la=s.fu.ans[FP.length-1]||"";const qb=la?'<div style="background:var(--c-primary);color:#fff;border-radius:var(--radius);padding:24px;text-align:center;margin-bottom:24px;font-size:18px;font-family:var(--font-display);font-weight:500;font-style:italic">«'+E(la)+'»</div>':"";return'<div style="animation:fadeIn .5s"><h2 style="font-size:28px;margin-bottom:8px">Dein Zukunfts-Ich</h2><p style="color:var(--c-text-soft);margin-bottom:24px">Das bist du, wenn du '+E(ql)+' voll lebst.</p><div class="grid g16 mb24">'+cards+'</div>'+qb+'<div class="tip"><strong>Tipp:</strong> Lies dir dieses Bild jeden Morgen durch. Visualisiere es 2–3 Minuten mit geschlossenen Augen.</div><div class="flex g12"><button class="btn btn-primary" onclick="done(\'future\',s.fu.ans)">Speichern ✓</button><button class="btn btn-secondary" onclick="startEx(\'future\')">Nochmal</button></div></div>'}
+
+// === SCHLAF MODULE ===
+function rSleep(){if(s.slPractice==="journal")return rSleepJournal();if(s.slPractice==="practice")return rSleepPractice();if(s.slPractice==="result")return rSleepResult();return rSleepStart()}
+
+function slTimerReset(){if(s.slTimerI){clearInterval(s.slTimerI);s.slTimerI=null}s.slTimerRun=false;s.slTimerSec=0}
+function slReset(){slTimerReset();s.slPractice=null;s.slStep=0;s.slAns={}}
+function slCapture(){const f=SL_JOURNAL_FIELDS[s.slStep];const el=$("sla");if(!f||!el)return;s.slAns[f.k]=(el.value||"").trim()}
+
+function rSleepStart(){const prac=SL_PRACTICES.map(p=>'<div class="bi" onclick="slTimerReset();s.slPractice=\'practice\';s.slAns.practice=\''+p.id+'\';R()"><div style="display:flex;justify-content:space-between;align-items:center"><span>'+p.name+'</span><span style="font-size:12px;color:var(--c-text-soft)">'+p.desc+'</span></div></div>').join("");let slCsvBar;if(s.slCsvStatus==="linked")slCsvBar='<div class="csv-bar linked"><div class="csv-dot on"></div><span style="flex:1">Schlaf-CSV: <strong>'+E(s.slCsvName)+'</strong></span><button class="btn btn-ghost btn-sm" onclick="s.slCsvHandle=null;s.slCsvName=null;s.slCsvStatus=\'unlinked\';R()" style="padding:4px 10px;font-size:12px">Trennen</button></div>';else slCsvBar='<div class="csv-bar unlinked"><div class="csv-dot off"></div><span style="flex:1">Keine Schlaf-CSV</span><div class="flex g8"><button class="btn btn-secondary btn-sm" onclick="linkSlCSV()">CSV öffnen</button><button class="btn btn-primary btn-sm" onclick="newSlCSV()">Neue CSV</button></div></div>';return'<div style="animation:fadeIn .5s"><button class="btn btn-ghost" onclick="s.page=\'dashboard\';R()" style="margin-bottom:16px;padding:6px 0">← Zurück</button><h2 style="font-size:28px;margin-bottom:8px">Schlaf-Protokoll</h2><p style="color:var(--c-text-soft);margin-bottom:24px;font-size:15px">Dokumentiere deinen Schlaf und arbeite Einschlaf-Gedanken um.</p>'+slCsvBar+'<div class="sc mb24"><h3 style="font-size:18px;margin-bottom:12px">1. Entspannungstechnik wählen</h3>'+prac+'</div><button class="btn btn-primary" onclick="s.slPractice=\'journal\';s.slStep=0;s.slAns={};R()">Protokoll beginnen →</button></div>'}
+
+function rSleepJournal(){if(s.slStep>=SL_JOURNAL_FIELDS.length){s.slAns.relaxation=s.slAns.practice||"";return rSleepResult()};const f=SL_JOURNAL_FIELDS[s.slStep];let inp="";if(f.k==="quality"){inp='<div style="display:flex;gap:8px;align-items:center"><span style="font-size:14px;color:var(--c-text-soft)">1</span><input id="sla" type="range" min="1" max="10" value="'+(s.slAns.quality||5)+'" style="flex:1" onchange="s.slAns.quality=this.value;R()"><span style="font-size:14px;color:var(--c-text-soft)">10</span><span style="font-size:18px;font-weight:600;width:24px;text-align:center">'+(s.slAns.quality||5)+'</span></div>'}else if(f.k==="date_bed"){inp='<input id="sla" type="time" value="'+E(s.slAns[f.k]||"")+'" style="width:100%">'
+}else if(["time_to_sleep","awakenings"].includes(f.k)){inp='<input id="sla" type="number" min="0" value="'+E(s.slAns[f.k]||"")+'" style="width:100%">'
+}else{inp='<textarea id="sla" rows="'+(f.k==="notes"?3:2)+'" placeholder="Schreib hier...">'+E(s.slAns[f.k]||"")+'</textarea>'
+}const bb=s.slStep>0?'<button class="btn btn-secondary" onclick="slCapture();s.slStep--;R()">← Zurück</button>':'';const nx=s.slStep<SL_JOURNAL_FIELDS.length-1?'<button class="btn btn-primary" onclick="slCapture();s.slStep++;R()">Weiter →</button>':'<button class="btn btn-primary" onclick="slCapture();s.slPractice=\'result\';R()">Zusammenfassung →</button>';return'<div style="animation:fadeIn .5s"><button class="btn btn-ghost" onclick="s.page=\'dashboard\';R()" style="margin-bottom:16px;padding:6px 0">← Zurück</button><h2 style="font-size:28px;margin-bottom:8px">Schlaf-Protokoll</h2>'+PB(s.slStep+1,SL_JOURNAL_FIELDS.length)+'<div class="sc"><div style="font-size:12px;text-transform:uppercase;letter-spacing:.08em;color:var(--c-accent);font-weight:600;margin-bottom:8px">'+f.l+'</div><p style="font-size:17px;font-weight:500;margin-bottom:20px">'+f.p+'</p>'+inp+'</div><div class="flex g12">'+bb+nx+'</div></div>'}
+
+function rSleepPractice(){const p=SL_PRACTICES.find(x=>x.id===s.slAns.practice);if(!p)return rSleepStart();const st=p.steps[s.slStep];if(!st){s.slAns.relaxation=s.slAns.practice;return rSleepResult()};let timerHTML="";if(p.id==="breathing"){const sp=(s.slTimerSec/95)*360,bg=s.slTimerRun?'conic-gradient(var(--c-primary) '+sp+'deg,var(--c-border) 0deg)':s.slTimerSec>=95?'var(--c-success)':'var(--c-border)',ic=s.slTimerSec>=95?'var(--c-success)':'var(--c-primary)',it=s.slTimerSec>=95?'✓':s.slTimerSec+'s';timerHTML='<div class="tc mb24"><div class="tr" style="background:'+bg+';'+(s.slTimerRun?'animation:pulse 1s ease infinite':'')+'"><div class="ti" style="color:'+ic+'">'+it+'</div></div><button class="btn btn-accent" onclick="startSlTimer()" '+(s.slTimerRun?'disabled':'')+'>Timer starten (95s)</button></div>'}const pp=SL_PRACTICES.map(pi=>pi.id);const curIdx=pp.indexOf(s.slAns.practice);const prevP=curIdx>0?pp[curIdx-1]:null;const nextP=curIdx<pp.length-1?pp[curIdx+1]:null;const bb=s.slStep>0?'<button class="btn btn-secondary" onclick="s.slStep--;R()">← Zurück</button>':''+(prevP?'<button class="btn btn-ghost btn-sm" onclick="slTimerReset();s.slAns.practice=\''+prevP+'\';s.slStep=0;R()">◀ '+SL_PRACTICES.find(x=>x.id===prevP).name+'</button>':'');const nx=s.slStep<p.steps.length-1?'<button class="btn btn-primary" onclick="s.slStep++;R()">Weiter →</button>':'<button class="btn btn-primary" onclick="slPracticeDone()">Praxis abschliessen ✓</button>'+(nextP?'<button class="btn btn-ghost btn-sm" onclick="slTimerReset();s.slAns.practice=\''+nextP+'\';s.slStep=0;R()">'+SL_PRACTICES.find(x=>x.id===nextP).name+' ▶</button>':'');return'<div style="animation:fadeIn .5s"><button class="btn btn-ghost" onclick="s.page=\'dashboard\';R()" style="margin-bottom:16px;padding:6px 0">← Zurück</button><h2 style="font-size:28px;margin-bottom:8px">'+p.name+'</h2><p style="color:var(--c-text-soft);margin-bottom:24px;font-size:15px">'+p.desc+'</p>'+PB(s.slStep+1,p.steps.length)+'<div class="sc"><div style="font-size:12px;text-transform:uppercase;letter-spacing:.08em;color:var(--c-accent);font-weight:600;margin-bottom:12px">Schritt '+(s.slStep+1)+'</div><p style="font-size:18px;font-weight:500;margin-bottom:20px">'+st+'</p>'+timerHTML+'</div><div class="flex g12 fw">'+bb+nx+'</div></div>'}
+
+function rSleepResult(){const j=s.slAns;return'<div style="animation:fadeIn .5s"><h2 style="font-size:28px;margin-bottom:8px">Dein Schlaf-Protokoll</h2><div class="grid g16 mb24"><div class="bn"><div style="font-size:12px;text-transform:uppercase;letter-spacing:.08em;margin-bottom:6px;color:var(--c-success);font-weight:600">Schlafqualität</div><div style="font-size:24px;font-weight:700">'+(j.quality?E(j.quality)+"/10":"-")+'</div></div><div class="cd"><div style="font-size:12px;text-transform:uppercase;letter-spacing:.08em;margin-bottom:6px;color:var(--c-text-soft);font-weight:600">Einschlafdauer</div><div style="font-size:18px;font-weight:500">'+(j.time_to_sleep||"-")+' Min.</div></div><div class="cd"><div style="font-size:12px;text-transform:uppercase;letter-spacing:.08em;margin-bottom:6px;color:var(--c-text-soft);font-weight:600">Angewandte Technik</div><div style="font-size:18px;font-weight:500">'+((SL_PRACTICES.find(p=>p.id===j.relaxation)||{}).name||E(j.relaxation||"")||"-")+'</div></div></div>'+(j.worry?'<div class="bo mb16"><div style="font-size:11px;font-weight:600;color:var(--c-danger);margin-bottom:4px">ALTER GEDANKE</div><div style="font-size:14px;font-style:italic">«'+E(j.worry)+'»</div></div>':'')+(j.reframe?'<div class="bn mb16"><div style="font-size:11px;font-weight:600;color:var(--c-success);margin-bottom:4px">NEUER GEDANKE</div><div style="font-size:14px;font-weight:500">«'+E(j.reframe)+'»</div></div>':'')+(j.notes?'<div class="cd"><div style="font-weight:600;font-size:14px;margin-bottom:8px">Notizen</div><div style="font-size:14px;color:var(--c-text-soft)">'+E(j.notes)+'</div></div>':'')+'<div class="tip"><strong>Tipp:</strong> Führe diese Übung täglich zur gleichen Zeit durch, idealerweise 30 Min. vor dem Bettgehen.</div><div class="flex g12"><button class="btn btn-primary" onclick="sleepJDone()">Speichern ✓</button><button class="btn btn-secondary" onclick="s.slPractice=\'journal\';s.slStep=0;s.slAns={};R()">Nochmal</button></div></div>'}
+
+function startSlTimer(){s.slTimerRun=true;s.slTimerSec=0;if(s.slTimerI)clearInterval(s.slTimerI);s.slTimerI=setInterval(()=>{s.slTimerSec++;if(s.slTimerSec>=95){clearInterval(s.slTimerI);s.slTimerI=null;s.slTimerRun=false}R()},1000);R()}
+async function sleepJDone(){s.sleepJ.push({id:Date.now().toString(),date:new Date().toISOString(),...s.slAns});recalcStats();await saveAll();slReset();s.page="dashboard";R()}
+function slPracticeDone(){s.slAns.relaxation=s.slAns.practice;s.slAns.worry="";s.slAns.reframe="";s.slAns.quality="";s.slAns.time_to_sleep="";s.slAns.date_bed="";s.slAns.awakenings="";s.slAns.notes="Übung durchgeführt";sleepJDone();}
+
+// Sleep print card
+function sleepPrintCard(e){const d={type:"Schlaf",old:e.worry||"",neu:e.reframe||"",meta:[(e.quality?e.quality+"/10":""),(e.time_to_sleep?e.time_to_sleep+" Min.":"")].filter(Boolean).join(" • ")};let html='<div class="print-card"><div class="pc-type">'+E(d.type)+'</div>';if(d.old)html+='<div class="pc-old">«'+E(d.old)+'»</div><div class="pc-arrow">↓</div>';html+='<div class="pc-new">«'+E(d.neu||"Keine Gedankenarbeit")+'»</div>';html+='<div class="pc-meta">'+E(d.meta)+'</div></div>';return html}
+
+function doSleepPrint(){const sel=[...s.sleepJ].sort((a,b)=>new Date(b.date)-new Date(a.date));if(!sel.length){showToast("Keine Schlaf-Protokolle.");return};const pages=[];for(let i=0;i<sel.length;i+=8)pages.push(sel.slice(i,i+8));let html="";pages.forEach(pg=>{html+='<div class="print-grid">';pg.forEach(e=>{html+=sleepPrintCard(e)});for(let j=pg.length;j<8;j++)html+='<div class="print-card"></div>';html+='</div>'});$("print-area").innerHTML=html;setTimeout(()=>window.print(),200)}
+
+// === ACTIONS ===
+function goHome(){s.page=s.focus.length>0?"dashboard":"focus";R()}
+function confirmF(){if(s.focus.length===0)return;LS.set("ms-f",s.focus);s.page="dashboard";R()}
+function startEx(id){if(id==="reframe")s.rf={step:0,ans:{},dist:null,showD:false,done:false};else if(id==="beliefs")s.bl={sel:null,cust:"",nb:"",ev:"",phase:"select"};else if(id==="anchor"){if(tmrI)clearInterval(tmrI);s.an={step:0,notes:"",tmr:0,run:false}}else if(id==="future")s.fu={step:0,ans:{},done:false};else if(id==="sleep")slReset();s.page=id;R()}
+function rfNext(){const st=RS[s.rf.step];if(st.k==="distortion"){if(!s.rf.dist)return;s.rf.ans[st.k]=(DIST.find(d=>d.id===s.rf.dist)||{}).name||""}else{const v=TV();if(!v){warn();return}s.rf.ans[st.k]=v}if(s.rf.step<RS.length-1){s.rf.step++;s.rf.dist=null;s.rf.showD=false}else s.rf.done=true;R()}
+function rfBack(){s.rf.step--;s.rf.dist=null;s.rf.showD=false;R()}
+function getAB(){if(s.bl.sel==="custom")return s.bl.cust;if(s.bl.sel!==null&&s.bl.sel!=="custom"){const all=s.focus.flatMap(f=>(BD[f.id]||[]).map(b=>({text:b})));return(all[s.bl.sel]||{}).text||""}return""}
+function blToT(){if(s.bl.sel==="custom"){s.bl.cust=TV()||s.bl.cust;if(!s.bl.cust.trim()){warn();return}}else if(s.bl.sel===null)return;s.bl.phase="transform";R()}
+function blToR(){s.bl.nb=TV()||s.bl.nb;s.bl.ev=TV2()||s.bl.ev;if(!s.bl.nb){warn();return}s.bl.phase="result";R()}
+function startTmr(){s.an.run=true;s.an.tmr=0;if(tmrI)clearInterval(tmrI);tmrI=setInterval(()=>{s.an.tmr++;if(s.an.tmr>=15){clearInterval(tmrI);tmrI=null;s.an.run=false}R()},1000);R()}
+function doneAn(){s.an.notes=TV()||s.an.notes;done("anchor",{notes:s.an.notes})}
+function fuNext(){const v=TV();if(!v){warn();return}s.fu.ans[s.fu.step]=v;if(s.fu.step<FP.length-1)s.fu.step++;else s.fu.done=true;R()}
+function fuBack(){s.fu.step--;R()}
+async function delE(id){s.journal=s.journal.filter(e=>e.id!==id);s.sleepJ=s.sleepJ.filter(e=>e.id!==id);await saveAll();R()}
+function unlinkCSV(){s.csvHandle=null;s.csvName=null;s.csvStatus="unlinked";showToast("CSV getrennt");R()}
+function resetAll(){const html='<div class="modal-box"><div class="modal-title">Alles zurücksetzen?</div><div class="modal-warning"><strong>Das löscht:</strong><ul class="modal-list"><li class="will-delete">✕ Focus/Werte (3)</li><li class="will-delete">✕ Journal ('+s.journal.length+' Einträge)</li><li class="will-delete">✕ Stressoren ('+s.stressors.length+')</li><li class="will-delete">✕ Statistiken</li><li class="will-stay">✓ CSV-Dateien bleiben auf deinem Computer</li></ul></div><div class="modal-text">Diese Aktion kann nicht rückgängig gemacht werden.</div><div class="modal-buttons"><button class="btn btn-danger btn-lg" onclick="confirmReset()" style="flex:1">Ich verstehe – ALLES zurücksetzen</button><button class="btn btn-secondary" onclick="closeModal()">Abbrechen</button></div></div>';s.modal=html;R()}
+function confirmReset(){localStorage.removeItem("ms-f");localStorage.removeItem("ms-j");localStorage.removeItem("ms-s");localStorage.removeItem("ms-st");localStorage.removeItem("ms-sl");s.sleepJ=[];s.slCsvHandle=null;s.slCsvName=null;s.slCsvStatus="unlinked";s.focus=[];s.journal=[];s.stressors=[];s.stats={total:0,streak:0,reframe:0,beliefs:0,anchor:0,future:0};s.csvHandle=null;s.csvName=null;s.csvStatus="unlinked";s.stCsvHandle=null;s.stCsvName=null;s.stCsvStatus="unlinked";s.page="focus";s.modal=null;R()}
+
+// INIT
+(function(){s.focus=migrateFocus(LS.get("ms-f",[]));s.journal=LS.get("ms-j",[]);s.stats=LS.get("ms-s",{total:0,streak:0,reframe:0,beliefs:0,anchor:0,future:0});s.stressors=LS.get("ms-st",[]);s.sleepJ=LS.get("ms-sl",[]);s.slCsvStatus="unlinked";s.slCsvHandle=null;s.slCsvName=null;if(s.stats.lastDate){const d=Math.floor((new Date()-new Date(s.stats.lastDate))/(864e5));if(d>1)s.stats.streak=0}s.page=s.focus.length>0?"dashboard":"focus";if(s.csvStatus==="linked"&&s.csvHandle){showCSVStartDialog()}else{R()}})();
+</script>
+<!--
+  MODUL: Anleitungen & Hilfe (additive Erweiterung fuer mindshift_plus.html)
+  EINFUEGEN: gesamten Inhalt dieses Blocks VOR </body> einfuegen,
+  also zwischen dem bestehenden </script> und </body>.
+  Es sind KEINE weiteren Aenderungen am bestehenden Code noetig.
+  Der Block funktioniert ueber Wrapping (Monkey-Patching) von R() und RP().
+-->
+<script>
+// ============================================================
+// MODUL: Anleitungen & Hilfe – vollstaendig additiv
+// ============================================================
+
+// --- Styles fuer den Hilfe-Button (unten rechts) ---
+(function(){var st=document.createElement("style");st.textContent="#help-fab{position:fixed;bottom:20px;right:20px;width:48px;height:48px;border-radius:50%;background:var(--c-primary);color:#fff;font-size:22px;font-weight:700;border:none;cursor:pointer;z-index:900;box-shadow:var(--shadow-md);font-family:var(--font-body);transition:var(--transition);line-height:1}#help-fab:hover{transform:scale(1.08)}@media print{#help-fab{display:none!important}}";document.head.appendChild(st)})();
+
+function helpAttachFab(){if(document.getElementById("help-fab"))return;if(s.page==="loading")return;var b=document.createElement("button");b.id="help-fab";b.title="Anleitungen & Hilfe";b.textContent="?";b.onclick=function(){s.page="hilfe";R()};document.body.appendChild(b)}
+
+// --- Inhalte: Anleitungen pro Modul ---
+var HELP_MOD=[
+{t:"\uD83C\uDFAF Stressoren – Belastungen gezielt abarbeiten",b:[
+"Schritt 1 – Erfassen: Trage alles ein, was dich aktuell belastet – ohne zu bewerten. Neue Eintr&auml;ge landen zun&auml;chst unter «Noch nicht taxiert».",
+"Schritt 2 – Taxieren: Ordne jeden Stressor genau eine Kategorie zu: 🔧 Verändern = du hast Einfluss und kannst aktiv werden (nur daraus kann sp&auml;ter aktiviert werden). 🚀 Wegschieben = l&ouml;sbar, aber erst sp&auml;ter relevant – bewusst parken statt gr&uuml;mpeln. 🧘 Akzeptieren = ausserhalb deines Einflusses – hier u&uuml;bst du Loslassen.",
+"Schritt 3 – Aktivieren: W&auml;le EINEN Stressor aus der Verändern-Liste und klicke «Aktivieren». Es gilt: maximal einer pro Monat, damit du fokussiert bleibst. Der aktive Stressor erscheint oben unter «Aktiv im …».",
+"Schritt 4 – Aufarbeiten in der Detailansicht: Formuliere eine Strategie («Wie genau will ich das ver&auml;ndern?»), taxiere das Gewicht (1–10), setze ein F&auml;lligkeitsdatum und zerlege das Vorhaben in einzelne Massnahmen (Checkliste).",
+"Schritt 5 – Abschliessen: Ist der Stressor erledigt, klicke «✓ Als erledigt» – er wandert in die Abschussliste und bleibt r&uuml;ckg&auml;ngig machbar. «↩ Deaktivieren» setzt ihn ohne Erledigt-Status zur&uuml;ck in die Verändern-Liste.",
+"Monatswechsel: Ein aktiver Stressor, dessen Monat abgelaufen ist, wird automatisch wieder auf offen gesetzt. Damit wird der Platz frei und du kannst im neuen Monat den n&auml;chsten Stressor aktivieren."]},
+{t:"\uD83D\uDD04 Gedanken-Reframing – einen Gedanken systematisch umbauen",b:[
+"Schritt f&uuml;r Schritt gehst du denselben belastenden Gedanken durch: Erst den negativen Gedanken selbst notieren, dann das dazugeh&ouml;rige Gef&uuml;hl (K&ouml;rper und Emotion).",
+"Danach sammelst du EHRlich Beweise daf&uuml;r und dagegen – nicht sch&ouml;nrednen, wirklich suchen. Meist zeigt sich: der Gedanke ist eine Interpretation, kein Fakt.",
+"Anschliessend ordnest du ihn einem der acht Denkmuster zu (z. B. Katastrophisieren, Alles-oder-Nichts, Mentaler Filter). Zu jedem Muster wird dir ein Beispielsatz angezeigt.",
+"Zum Schluss formulierst du den neuen Gedanken: realistisch und st&auml;rkend, kein zwanghaftes Positivdenken. Speichere das Ergebnis – es landet im Journal.",
+"Tipp: Sobald der alte Gedanke wieder auftaucht, wiederhole bewusst den neuen. Das ist der eigentliche Trainingseffekt."]},
+{t:"⚡ Glaubenssatz-Transformer – limitierende &Uuml;berzeugungen l&ouml;sen",b:[
+"Die App schl&auml;gt dir passende Glaubenss&auml;tze zu deinen gew&auml;lten Werten vor; alternativ schreibst du deinen eigenen auf.",
+"Dann formuliere das Gegenteil – realistisch und kr&auml;ftig statt affirmativ &uuml;berzogen. Ein guter neuer Glaubenssatz wird tragf&auml;hig, wenn du eine konkrete Situation als Beweis nennen kannst, in der du das Gegenteil erlebt hast.",
+"Tipp: Sprich den neuen Glaubenssatz jeden Morgen laut aus. Wiederholung &uuml;ber Wochen macht den Unterschied, nicht der einzelne Moment."]},
+{t:"⚓ Ankern – einen Ressourcen-Zustand abrufbar machen",b:[
+"Du w&auml;hlst eine Qualit&auml;t aus deinen Werten (z. B. Gelassenheit) und suchst eine Erinnerung, in der du sie stark gesp&uuml;rt hast.",
+"Du intensivierst die Erinnerung &uuml;ber alle Sinne (sehen, h&ouml;ren, f&uuml;hlen, riechen), bis das Gef&uuml;hl stark ist – und dr&uuml;ckst dann Daumen und Zeigefinger 15 Sekunden zusammen. Das ist dein Anker.",
+"Danach neutralisieren (an etwas Allt&auml;gliches denken), testen (Fingerdruck: kommt das Gef&uuml;hl zur&uuml;ck?) und den Vorgang &uuml;ber mehrere Tage 3–5 Mal wiederholen, um die Verankerung zu verst&auml;rken.",
+"Anwendung im Alltag: Den Anker setzen, sobald du die Ressource brauchst – vor schwierigen Gespr&auml;chen, vor Stresssituationen."]},
+{t:"\uD83D\uDD2E Zukunfts-Ich – das Zielbild lebendig machen",b:[
+"Sechs gef&uuml;hrte Fragen f&uuml;hren dich durch eine Visualisierung: ein Jahr in der Zukunft, die Qualit&auml;t voll entwickelt. Beschreibe K&ouml;rperhaltung, inneren Dialog, Reaktion auf Herausforderungen.",
+"Am Ende formulierst du den einen Satz, den dein Zukunfts-Ich deinem heutigen Ich mitgeben w&uuml;rde – das ist dein pers&ouml;nlicher Merksatz.",
+"Tipp: Lies dir das gespeicherte Bild jeden Morgen durch und visualisiere es 2–3 Minuten mit geschlossenen Augen."]},
+{t:"\uD83C\uDF19 Schlaf-Protokoll – Einschlaf-Gedanken bearbeiten",b:[
+"Erst w&auml;hlst du eine Entspannungstechnik: 4-7-8-Atmung (beruhigt das Nervensystem), Progressive Muskelentspannung (k&ouml;rperliche Anspannung abbauen), Bild-Meditation (beruhigendes Szenario) oder Paradoxe Intention (Druck rausnehmen, bewusst wach bleiben wollen).",
+"Danach protokollierst du: Bettzeit, Einschlafdauer, Nachtwachen, Schlafqualit&auml;t – und vor allem den Gedanken, der dich wachgehalten hat, samt beruhigender Reformulierung.",
+"Tipp: F&uuml;hre die &Uuml;bung t&auml;glich zur gleichen Zeit durch, idealerweise etwa 30 Minuten vor dem Zubettgehen.",
+"Wichtig: Das Protokoll ersetzt keine &auml;rztliche Abkl&auml;rung. Bei &uuml;ber Wochen anhaltenden Schlafproblemen oder Verdacht auf Schlafapnoe: haus&auml;rztlich abkl&auml;ren lassen."]},
+{t:"\uD83D\uDCD6 Journal, CSV & Drucken – deine Daten verstehen",b:[
+"Alle &Uuml;bungen landen automatisch im Journal (localStorage) – der Button «💾 Speichern» sichert den aktuellen Zustand zus&auml;tzlich manuell.",
+"CSV-Verkn&uuml;pfung: Du kannst Journal, Stressoren und Schlaf jeweils mit einer CSV-Datei verkn&uuml;pfen (Browser-Unterst&uuml;tzung n&ouml;tig, z. B. Chrome oder Edge). Daten werden beim Verkn&uuml;pfen zusammengef&uuml;hrt; Export-Buttons erstellen jederzeit eine Kopie.",
+"Drucken: Reframing- und Glaubenssatz-Karten druckst du mit 8 Karten pro A4; ausserdem kannst du einzelne Stressoren und die Abschussliste drucken.",
+"Vorsicht mit dem Pfeilsymbol ↺ oben rechts: Es setzt ALLES zur&uuml;ck (Werte, Journal, Stressoren, Statistik) – nur vom Dashboard aus m&ouml;glich, nicht r&uuml;ckg&auml;ngig zu machen."]}
+];
+
+// --- Warnsignale & Anlaufstellen ---
+var HELP_SIGNS=[
+"Tiefgedr&uuml;ckte Stimmung, Freud- und Interesselosigkeit &uuml;ber mehrere Wochen",
+"Starke &Auml;ngste oder Panikattacken, die den Alltag deutlich einschr&auml;nken",
+"Gedanken, dir selbst oder anderen zu schaden – insbesondere Suizidgedanken",
+"Massiv und dauerhaft gest&ouml;rter Schlaf oder Appetit",
+"Konzentrationsprobleme, starke Verwirrtheit oder Wahrnehmungsst&ouml;rungen",
+"Steigender Konsum von Alkohol, Medikamenten oder anderen Substanzen zur Bew&auml;ltigung",
+"L&auml;nger andauernder sozialer R&uuml;ckzug"];
+var HELP_PLACES=[
+["Haus&auml;rztin / Hausarzt","Erste Anlaufstelle: kl&auml;rt ab, schliesst k&ouml;rperliche Ursachen aus und &uuml;berweist an Fachpersonen."],
+["Psychotherapeut:innen","Psycholog:innen (FSP) oder Psychiater:innen (FMPP); Verzeichnisse &uuml;ber die Fachverb&auml;nde."],
+["Coach mit Methodenkompetenz","F&uuml;r die Arbeit mit dieser App empfohlen: jemand, der Reframing, Glaubenssatz-Arbeit, Ankern und Zielvisualisierung professionell anleiten kann."],
+["Psychiatrische Ambulatorien & kantonale psychiatrische Kliniken","Fachabkl&auml;rungen, oft auch ohne &Uuml;berweisung m&ouml;glich."],
+["Sozialpsychiatrische Dienste des Kantons","Beratung und Behandlung auch bei engen Finanzen."],
+["Die Dargebotene Hand","Anonyme Sorgenberatung, rund um die Uhr unter der Notrufnummer 143 erreichbar f&uuml;r Menschen sowohl in Krisensituationen oder schwierigen Lebenslagen wie auch für Menschen mit mehr oder weniger grossen Alltagsproblemen. Beratung per Telefon, E-Mail oder Chat."],
+["Pro Mente Sana","Beratung rund um psychische Gesundheit, auch f&uuml;r Angeh&ouml;rige."],
+["Pro Juventute","Beratung f&uuml;r Kinder, Jugendliche und Eltern unter der kostenlosen Telefonnummer 147 rund um die Uhr."],
+["Pro Senectute","Beratung und Unterst&uuml;tzung im h&ouml;heren Alter."],
+["Psychiatrische Notaufnahme des n&auml;chsten Spitals","Bei akuten Krisen jederzeit m&ouml;glich."],
+["Betriebssozialarbeit","Falls dein Arbeitgeber das anbietet – vertraulich."]];
+
+// --- Render-Funktion der Hilfe-Seite ---
+function rHelp(){
+var h='<div style="animation:fadeIn .5s">';
+h+='<button class="btn btn-ghost" onclick="s.page=\'dashboard\';R()" style="margin-bottom:16px;padding:6px 0">← Zurück</button>';
+h+='<h2 style="font-size:28px;margin-bottom:8px">Anleitungen & Hilfe</h2>';
+h+='<p style="color:var(--c-text-soft);margin-bottom:20px;font-size:15px">So nutzt du jedes Modul – und wo du Unterst&uuml;tzung findest, wenn Selbsthilfe nicht reicht.</p>';
+h+='<div class="tip" style="margin-bottom:12px"><strong>Empfehlung – nicht allein arbeiten:</strong> Diese App entfaltet ihre Wirkung am besten in Begleitung eines Coachs, der sich genau dieser Methoden bedient (Reframing, Glaubenssatz-Arbeit, Ankern, Visualisierung). Ehrlicherweise: Selbsthilfe-Tools sind Training, keine Therapie – ein Coach korrigiert Verzerrungen, stellt die richtigen Fragen und erkennt, wann es &uuml;ber Selbsthilfe hinausgeht. Nutze die App als Begleiter zwischen den Sitzungen oder als Vorbereitung darauf – nicht als Ersatz.</div>';
+h+='<div class="tip" style="margin-bottom:28px"><strong>Grenzen der App:</strong> Mindshift+ ist ein Selbsthilfe-Training zum Erkennen und Umformen von Gedanken. Es ist keine Therapie, stellt keine Diagnosen und ersetzt weder &auml;rztliche noch psychotherapeutische Behandlung.</div>';
+HELP_MOD.forEach(function(m){
+h+='<div class="sc" style="padding:20px 24px;margin-bottom:16px"><h3 style="font-size:19px;margin-bottom:12px">'+m.t+'</h3>';
+m.b.forEach(function(p){h+='<p style="font-size:14px;line-height:1.65;margin-bottom:10px;color:var(--c-text)">'+p+'</p>'});
+h+='</div>'});
+h+='<div class="sc" style="padding:20px 24px;margin-bottom:16px;border-left:4px solid var(--c-warn)"><h3 style="font-size:19px;margin-bottom:12px">⚠ Warnsignale – wann professionelle Hilfe wichtig ist</h3>';
+h+='<p style="font-size:14px;line-height:1.65;margin-bottom:14px">Diese Liste ist nicht vollst&auml;ndig und keine Diagnose. Aber wenn seit Wochen mehrere Punkte auf dich zutreffen – oder es dir gerade sehr schlecht geht – hole Unterst&uuml;tzung. Das ist ein Zeichen von St&auml;rke, nicht von Versagen.</p>';
+h+='<div class="grid" style="gap:6px;margin-bottom:8px">';
+HELP_SIGNS.forEach(function(z){h+='<div class="st-measure"><span style="color:var(--c-danger)">•</span><span>'+z+'</span></div>'});
+h+='</div></div>';
+h+='<div class="sc" style="padding:20px 24px;margin-bottom:16px;border-left:4px solid var(--c-success)"><h3 style="font-size:19px;margin-bottom:12px">Anlaufstellen (Schweiz)</h3>';
+h+='<div class="grid" style="gap:10px">';
+HELP_PLACES.forEach(function(p){h+='<div class="st-measure" style="align-items:flex-start;flex-wrap:wrap"><strong style="color:var(--c-primary);min-width:230px">'+p[0]+'</strong><span style="color:var(--c-text-soft);font-size:13px">'+p[1]+'</span></div>'});
+h+='</div>';
+h+='<p style="font-size:14px;line-height:1.65;margin-top:16px"><strong>Bei akuter Gefahr</strong> f&uuml;r dich oder andere: nicht warten – sofort den Notruf 143 ("Dargebotene Hand") w&auml;hlen oder direkt in die n&auml;chste Notaufnahme gehen.</p>';
+h+='</div>';
+h+='<button class="btn btn-primary" onclick="s.page=\'dashboard\';R()">← Zur&uuml;ck zum Training</button>';
+return h+'</div>'}
+
+// --- Verdrahtung: R() und RP() wrappen (additiv, ohne den Originalcode zu aendern) ---
+(function(){
+var _RP=RP;
+window.RP=function(){if(s.page==="hilfe")return rHelp();return _RP()};
+var _R=R;
+window.R=function(){_R();helpAttachFab()};
+setTimeout(helpAttachFab,0);
+})();
+</script>
+<!--
+  MODUL: Notruf DACH, Lizenz & Coach-Hinweis (additive Erweiterung fuer mindshift_plus.html)
+  VERSION 4 – ERSETZT alle frueheren Versionen dieses Moduls komplett.
+  Falls eine alte Version bereits eingefuegt wurde: alten Block VOLLSTAENDIG
+  entfernen und nur diesen hier einsetzen. Einfuegen am Dateiende, VOR </body>,
+  also NACH dem "MODUL: Anleitungen & Hilfe".
+  Es sind KEINE weiteren Aenderungen am bestehenden Code noetig.
+
+  Notruf-Prinzip (wie v3): KEIN tel:-Link, KEIN automatischer Anruf.
+  Das Overlay zeigt die Nummern nur an – Eingabe eigenstaendig durch die Nutzerin /
+  den Nutzer. Keine externen Ressourcen (Fonts, Skripte, Links); nur bestehende
+  Styles der App.
+-->
+<script>
+// ============================================================
+// MODUL: Notruf DACH, Lizenz & Coach-Hinweis – vollstaendig additiv
+// ============================================================
+
+// --- Adjustable: Jahr und Rechteinhaber fuer die Lizenz ---
+var MIT_YEAR="2026", MIT_HOLDER="Matthias Giger";
+
+// --- Styles (keine externen Fonts, nur App-Variablen) ---
+(function(){var st=document.createElement("style");st.textContent=
+"#sos-fab{position:fixed;bottom:20px;left:20px;width:58px;height:58px;border-radius:50%;background:var(--c-danger);color:#fff;border:none;cursor:pointer;z-index:910;box-shadow:var(--shadow-md);font-family:var(--font-body);transition:var(--transition);line-height:1;display:flex;flex-direction:column;align-items:center;justify-content:center;animation:pulse 2.5s ease infinite}"+
+"#sos-fab .sos-num{font-size:19px;font-weight:800}"+
+"#sos-fab .sos-sub{font-size:8px;font-weight:600;opacity:.85;letter-spacing:.06em;margin-top:2px}"+
+"#sos-fab:hover{transform:scale(1.08);animation:none}"+
+"#sos-modal .sos-big{font-family:var(--font-display);font-size:38px;font-weight:700;color:var(--c-danger);text-align:center;letter-spacing:.04em;margin:6px 0 2px}"+
+"#sos-modal .sos-tab{font-size:13px;font-weight:600;padding:6px 14px;border-radius:20px;border:1.5px solid var(--c-border);background:transparent;color:var(--c-text-soft);cursor:pointer}"+
+"#sos-modal .sos-tab.active{background:var(--c-primary);color:#fff;border-color:var(--c-primary)}"+
+"@media print{#sos-fab{display:none!important}}";document.head.appendChild(st)})();
+
+// ------------------------------------------------------------
+// 1) NOTRUFFAB "143" – Info-Overlay mit Laenderwahl CH / DE / AT
+// ------------------------------------------------------------
+var SOS_DATA=[
+ {id:"CH",flag:"🇨🇭",label:"Schweiz",entries:[
+   {name:"Die Dargebotene Hand",num:"143",time:"rund um die Uhr, 365 Tage",note:"Anonym, kostenlos, vertraulich. Auch Chat und Mail über 143.ch. Gilt NUR in der Schweiz."},
+   {name:"Pro Juventute (Kinder & Jugendliche)",num:"147",time:"rund um die Uhr",note:"Anonym und kostenlos."}
+ ]},
+ {id:"DE",flag:"🇩🇪",label:"Deutschland",entries:[
+   {name:"TelefonSeelsorge",num:"0800 111 0 111 · 0800 111 0 222 · 116 123",time:"rund um die Uhr, 365 Tage",note:"Anonym, kostenlos, konfessionsunabhängig. Auch Mail- und Chatberatung über telefonseelsorge.de."},
+   {name:"Nummer gegen Kummer (Kinder & Jugendliche)",num:"116 111",time:"Mo–Sa, 14–20 Uhr",note:"Anonym und kostenlos. Elterntelefon: 0800 111 0 550 (Mo–Fr tagsüber)."}
+ ]},
+ {id:"AT",flag:"🇦🇹",label:"Österreich",entries:[
+   {name:"TelefonSeelsorge – Notruf 142",num:"142",time:"rund um die Uhr, jeden Tag",note:"Anonym, kostenlos, vertraulich. Auch Chat (täglich 16–23 Uhr) und Mail."},
+   {name:"Rat auf Draht (Kinder & Jugendliche)",num:"147",time:"rund um die Uhr",note:"Anonym und kostenlos."}
+ ]}
+];
+function sosCountry(){return LS.get("ms-sos-country","CH")}
+function sosPick(id){LS.set("ms-sos-country",id);sosModal()}
+function sosBody(){
+  var c=SOS_DATA.find(function(x){return x.id===sosCountry()})||SOS_DATA[0];
+  var tabs='<div class="flex g8" style="justify-content:center;margin-bottom:16px">';
+  SOS_DATA.forEach(function(x){tabs+='<button class="sos-tab'+(x.id===c.id?" active":"")+'" onclick="sosPick(\''+x.id+'\')">'+x.flag+' '+x.label+'</button>'});
+  tabs+='</div>';
+  var rows="";
+  c.entries.forEach(function(e){
+    rows+='<div style="background:var(--c-bg);border:1px solid var(--c-border);border-radius:var(--radius-sm);padding:14px 16px;margin-bottom:10px">'
+    +'<div style="font-weight:600;font-size:14px">'+e.name+'</div>'
+    +'<div class="sos-big">'+e.num+'</div>'
+    +'<div style="text-align:center;font-size:12px;color:var(--c-text-soft);margin-bottom:6px">'+e.time+'</div>'
+    +'<div style="font-size:13px;color:var(--c-text)">'+e.note+'</div></div>';
+  });
+  var warn=c.id==="CH"
+    ?'<div class="bos" style="background:#F5E6E6;border-left:4px solid var(--c-danger);border-radius:var(--radius-sm);padding:10px 14px;margin-bottom:14px;font-size:14px"><strong>Nur in der Schweiz gültig:</strong> Die 143 funktioniert ausschliesslich innerhalb der Schweiz. Von Deutschland, Österreich oder anderen Ländern ist sie nicht erreichbar.</div>'
+    :'<div class="bos" style="background:#FFF3E0;border-left:4px solid var(--c-warn);border-radius:var(--radius-sm);padding:10px 14px;margin-bottom:14px;font-size:14px"><strong>Hinweis:</strong> Diese Nummern gelten für Anrufe aus '+c.label+'. Aus anderen Ländern sind sie nicht garantiert erreichbar.</div>';
+  return '<div id="sos-modal">'+tabs+rows+warn
+  +'<div class="modal-text" style="text-align:center;font-size:13px;color:var(--c-text-soft)">Bitte die Nummer eigenständig in dein Telefon eingeben – es findet kein automatischer Anruf statt.</div>'
+  +'<div class="modal-buttons"><button class="btn btn-secondary" onclick="closeModal()">Schliessen</button></div></div>';
+}
+function sosModal(){s.modal='<div class="modal-box"><div class="modal-title">☎ Notruf & Sorgenberatung</div><div class="modal-text">Anonyme, kostenlose Beratung rund um die Uhr – bei Krisen, belastenden Gedanken oder einfach, wenn du reden möchtest. Land wählen:</div>'+sosBody()+'</div>';R()}
+function sosAttachFab(){
+  if(document.getElementById("sos-fab"))return;
+  if(s.page==="loading")return;
+  var b=document.createElement("button");
+  b.id="sos-fab";
+  b.title="Notruf & Sorgenberatung DACH – nur Anzeige, kein automatischer Anruf";
+  b.innerHTML='<span class="sos-num">143</span><span class="sos-sub">NOTRUF</span>';
+  b.onclick=sosModal;
+  document.body.appendChild(b);
+}
+
+// ------------------------------------------------------------
+// 2) COACH-HINWEIS auf der Startseite (Dashboard)
+// ------------------------------------------------------------
+function coachBanner(){
+  var main=document.querySelector("main");
+  if(!main)return;
+  if(s.page!=="dashboard"){var old=document.getElementById("coach-banner");if(old)old.remove();return}
+  if(document.getElementById("coach-banner"))return;
+  if(LS.get("ms-coach-off",false))return;
+  var d=document.createElement("div");
+  d.id="coach-banner";d.className="tip";
+  d.style.display="flex";d.style.alignItems="flex-start";d.style.gap="10px";d.style.marginBottom="20px";
+  d.innerHTML='<span aria-hidden="true">🤝</span>'
+    +'<span style="flex:1"><strong>Besser in guter Begleitung:</strong> Mindshift ist als Begleiter zum Mental-Coaching gedacht – als Vorbereitung auf die Sitzungen und zum Weiterarbeiten dazwischen. Dein Coach sieht, was Selbsthilfe übersieht.</span>'
+    +'<span id="coach-x" style="cursor:pointer;color:var(--c-text-soft);font-weight:700;padding:0 2px" title="Hinweis ausblenden">✕</span>';
+  d.querySelector("#coach-x").onclick=function(){LS.set("ms-coach-off",true);d.remove()};
+  main.insertBefore(d,main.firstChild);
+}
+
+// ------------------------------------------------------------
+// 3) HILFESEITE: Eintrag "Herkunft der Inhalte" + MIT-Lizenz (deutsch + englisch)
+// ------------------------------------------------------------
+var SOURCE_HTML='<div class="sc" style="padding:20px 24px;margin-bottom:16px;border-left:4px solid var(--c-success)">'
++'<h3 style="font-size:19px;margin-bottom:12px">ℹ️ Herkunft der Inhalte & Methoden</h3>'
++'<p style="font-size:14px;line-height:1.65;margin-bottom:10px">Die in dieser App verwendeten Methoden – Gedanken-Reframing, kognitive Umstrukturierung, Glaubenssatz-Arbeit, Ankern, Zielvisualisierung sowie Entspannungsverfahren – sind allgemein zugängliches Wissen der psychologischen Grundlagenforschung und Coaching-Praxis. Methoden und Ideen selbst sind nicht urheberrechtlich geschützt.</p>'
++'<p style="font-size:14px;line-height:1.65;margin-bottom:10px">Alle Texte, Anleitungen, Beispielformulierungen und deren Aufbereitung in dieser App wurden eigenständig verfasst und strukturiert. Es wurden keine Texte, Arbeitsblätter, Illustrationen oder Audioinhalte Dritter übernommen. Einzelne Fachbegriffe (z.&nbsp;B. «Progressive Muskelentspannung», «4-7-8-Atmung») sind Sachbezeichnungen und frei verwendbar.</p>'
++'<p style="font-size:14px;line-height:1.65;margin-bottom:10px">Mindshift+ ist ein Selbsthilfe-Training und stellt keine Diagnosen; es ersetzt keine ärztliche oder psychotherapeutische Behandlung. Die App steht unter der MIT-Lizenz (siehe unten).</p>'
++'</div>';
+
+var MIT_HTML='<div class="sc" style="padding:20px 24px;margin-bottom:16px">'
++'<h3 style="font-size:19px;margin-bottom:12px">📜 Lizenz (MIT)</h3>'
++'<p style="font-size:14px;line-height:1.65;color:var(--c-text-soft);margin-bottom:12px">Mindshift+ steht unter der MIT-Lizenz. Nachfolgend die deutsche Übersetzung – diese ist unverbindlich; rechtlich massgeblich ist die englische Originalfassung (darunter aufgeführt).</p>'
++'<div style="background:var(--c-bg);border:1px solid var(--c-border);border-radius:var(--radius-sm);padding:16px;font-size:13px;line-height:1.6;color:var(--c-text);margin-bottom:12px">'
++'<p style="font-weight:600;margin-bottom:10px">MIT-Lizenz (deutsche Übersetzung)</p>'
++'<p style="margin-bottom:10px">Copyright (c) '+MIT_YEAR+' '+MIT_HOLDER+'</p>'
++'<p style="margin-bottom:10px">Hiermit wird unentgeltlich jeder Person, die eine Kopie dieser Software und der zugehörigen Dokumentationsdateien (die „Software“) erhält, die Erlaubnis erteilt, ohne Einschränkung mit der Software zu handeln, einschliesslich und ohne Beschränkung der Rechte, die Software zu verwenden, zu kopieren, zu verändern, zusammenzuführen, zu veröffentlichen, zu verbreiten, zu unterlizenzieren und/oder zu verkaufen, sowie Personen, denen die Software bereitgestellt wird, dies zu gestatten, vorbehaltlich der folgenden Bedingungen:</p>'
++'<p style="margin-bottom:10px">Der obenstehende Urheberrechtshinweis und dieser Erlaubnishinweis sind in allen Kopien oder wesentlichen Teilen der Software beizufügen.</p>'
++'<p>Die Software wird ohne jegliche ausdrückliche oder stillschweigende Gewährleistung bereitgestellt, einschliesslich, aber nicht beschränkt auf die Gewährleistung der Marktgängigkeit, der Eignung für einen bestimmten Zweck und der Nichtverletzung von Rechten Dritter. In keinem Fall haften die Autoren oder Urheberrechtsinhaber für Ansprüche, Schäden oder sonstige Haftung – ob aus Vertrag, unerlaubter Handlung oder anderweitig –, die aus oder in Verbindung mit der Software bzw. deren Nutzung oder anderen Handlungen im Zusammenhang mit der Software entsteht.</p>'
++'</div>'
++'<div style="background:var(--c-bg);border:1px solid var(--c-border);border-radius:var(--radius-sm);padding:16px;font-size:11px;line-height:1.55;color:var(--c-text-soft)">'
++'<p style="font-weight:600;margin-bottom:10px">MIT License (English original)</p>'
++'<p style="margin-bottom:10px">Copyright (c) '+MIT_YEAR+' '+MIT_HOLDER+'</p>'
++'<p style="margin-bottom:10px">Permission is hereby granted, free of charge, to any person obtaining a copy of this software and associated documentation files (the &quot;Software&quot;), to deal in the Software without restriction, including without limitation the rights to use, copy, modify, merge, publish, distribute, sublicense, and/or sell copies of the Software, and to permit persons to whom the Software is furnished to do so, subject to the following conditions:</p>'
++'<p style="margin-bottom:10px">The above copyright notice and this permission notice shall be included in all copies or substantial portions of the Software.</p>'
++'<p>THE SOFTWARE IS PROVIDED &quot;AS IS&quot;, WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.</p>'
++'</div></div>';
+
+function hookHelp(){
+  var _rHelp=window.rHelp;
+  if(typeof _rHelp!=="function"){setTimeout(hookHelp,100);return}
+  window.rHelp=function(){
+    var h=_rHelp();
+    var btn='<button class="btn btn-primary" onclick="s.page=\'dashboard\';R()">← Zur&uuml;ck zum Training</button>';
+    var i=h.indexOf(btn);
+    var extra=SOURCE_HTML+MIT_HTML;
+    if(i>=0)return h.slice(0,i)+extra+h.slice(i);
+    return h.replace(/<\/div>\s*$/,"")+extra+"</div>";
+  };
+}
+
+// ------------------------------------------------------------
+// 4) Verdrahtung: in die bestehende Render-Loop einklinken
+// ------------------------------------------------------------
+(function(){
+  hookHelp();
+  var _R=window.R;
+  if(typeof _R!=="function"){setTimeout(function(){sosAttachFab();coachBanner()},100);return}
+  window.R=function(){_R();sosAttachFab();coachBanner()};
+  setTimeout(function(){sosAttachFab();coachBanner()},0);
+})();
+</script>
+</body>
+</html>
